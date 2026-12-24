@@ -1,0 +1,250 @@
+// Tài liệu giả lập. Mỗi hàng định nghĩa một trang và các câu tra cứu về trang đó.
+// Truy vấn về điều cấm, ngoại lệ và điều kiện cần dẫn đến trang chứa quy định,
+// kể cả khi câu hỏi nêu nhầm điều kiện hoặc đảo chiều mệnh đề.
+const fixture = [
+  {
+    text: 'Phụ lục kế toán. Hóa đơn INV-007 có tổng tiền 1.250.000 đồng. Hạn thanh toán của hóa đơn là 15/09/2026. Số tài khoản thu tiền kết thúc bằng 0891. Người lập hóa đơn là Trần Minh An.',
+    queries: [
+      ['mã số', 'Mã INV-007 có tổng tiền bao nhiêu?'],
+      ['mã số', 'INV 007'],
+      ['tiếng lóng', 'cái bill INV007 hết bn z?'],
+      ['đồng nghĩa', 'Tổng giá trị phải trả cho hóa đơn INV-007 là mấy đồng?'],
+      ['ngày tháng', 'Hóa đơn nào đến hạn ngày 15/9/2026?'],
+      ['tiếng Anh', 'What is the grand total of invoice INV-007?'],
+      ['nhiễu', '   TỔNG TiềN … iNv-007???   '],
+    ],
+  },
+  {
+    text: 'Phụ lục kho. Phiếu xuất PX-0007 ghi nhận 08 thùng giấy A4, bàn giao cho Nguyễn Thu Hà. Phiếu xuất PX-0070 ghi nhận 13 bút mực xanh. Thủ kho lập phiếu lúc 10 giờ.',
+    queries: [
+      ['mã số', 'PX-0007 xuất loại vật tư gì?'],
+      ['mã số', 'Mã PX-0070 là bút gì?'],
+      ['mã số', 'px0007 đếm được bao nhiêu thùng?'],
+      ['nhiễu', 'ＰＸ－０００７???'],
+      ['tiếng lóng', 'phiếu px 0070 có bn bút z'],
+      ['tiếng Anh', 'How many boxes were released under PX-0007?'],
+      ['đồng nghĩa', 'Ai nhận bàn giao lô giấy A4?'],
+    ],
+  },
+  {
+    text: 'Hợp đồng cung ứng HD-17A. Thời hạn bảo hành của máy in là 18 tháng. Địa chỉ giao hàng là 28 Lê Lợi, Đà Nẵng. Người nhận là Lê Thảo Nguyên.',
+    queries: [
+      ['mã số', 'HD-17A giao cho ai?'],
+      ['tiếng lóng', 'hđ HD17A bh bn tháng v?'],
+      ['tiếng Anh', 'What is the delivery address for contract HD-17A?'],
+      ['đồng nghĩa', 'Máy in được bảo đảm sửa chữa trong bao lâu?'],
+      ['nhiễu', 'địa chỉ giao hàng đà nẵng là gì???'],
+      ['pha ngôn ngữ', 'Warranty máy in bao lâu vậy?'],
+      ['mã số', 'hd 17a'],
+    ],
+  },
+  {
+    text: 'Điều 2.1 — Tạm ứng công tác. Nhân viên đi công tác được tạm ứng tối đa 70% dự toán. Tạm ứng cần được trưởng phòng phê duyệt. Đề nghị tạm ứng phải gửi trước chuyến đi ít nhất 2 ngày làm việc.',
+    queries: [
+      ['quy định', 'Điều 2.1 yêu cầu hoàn thiện đề nghị tạm ứng khi nào?'],
+      ['quy định', 'Đ. 2.1'],
+      ['trái nghĩa và phủ định', 'Có được tạm ứng mà chưa được phê duyệt không?'],
+      ['trái nghĩa và phủ định', 'Có bị giới hạn khi tạm ứng toàn bộ dự toán công tác không?'],
+      ['đồng nghĩa', 'Được ứng trước bao nhiêu phần trăm kinh phí đi công tác?'],
+      ['tiếng lóng', 'tạm ứng đi ctac trc bn ngày'],
+      ['tiếng Anh', 'What is the advance payment cap for a business trip?'],
+    ],
+  },
+  {
+    text: 'Điều 2.10 — Quyết toán công tác. Nhân viên nộp chứng từ quyết toán trong 05 ngày làm việc kể từ ngày kết thúc chuyến đi. Hồ sơ có bản gốc vé tàu và hóa đơn lưu trú. Khoản tạm ứng dư phải hoàn lại.',
+    queries: [
+      ['quy định', 'Điều 2.10 nói gì về thời hạn quyết toán?'],
+      ['quy định', 'Điều 2.10?'],
+      ['trái nghĩa và phủ định', 'Chi chưa hết tiền ứng thì được giữ lại không?'],
+      ['trái nghĩa và phủ định', 'Nộp quyết toán sau ngày làm việc thứ sáu có đúng hạn không?'],
+      ['đồng nghĩa', 'Hồ sơ thanh toán lại chi phí công tác cần giấy tờ gì?'],
+      ['tiếng lóng', 'qt công tác xong nộp giấy sau mấy ngày z'],
+      ['tiếng Anh', 'When must the expense reconciliation be submitted after a business trip?'],
+    ],
+  },
+  {
+    text: 'Điều 7.4 — Tiếp cận phòng thiết bị. Khách được vào phòng máy trong giờ hành chính khi có nhân viên hướng dẫn. Khách không được vào phòng máy một mình. Lịch tham quan bắt đầu lúc 09:30.',
+    queries: [
+      ['quy định', 'Điều 7.4 áp dụng cho ai?'],
+      ['trái nghĩa và phủ định', 'Khách đi một mình có được vào phòng máy không?'],
+      ['trái nghĩa và phủ định', 'Phòng máy có cấm toàn bộ khách tham quan không?'],
+      ['đồng nghĩa', 'Người đến thăm cần ai đi cùng vào phòng máy?'],
+      ['tiếng lóng', 'khách vô phòng máy mình ên dc ko'],
+      ['tiếng Anh', 'Can visitors enter the equipment room unaccompanied?'],
+      ['nhiễu', 'Phòng máy\n\t  09:30 có lịch gì 😅'],
+    ],
+  },
+  {
+    text: 'Điều 7.5 — Tiếp cận kho lưu trữ hồ sơ giấy. Khách không được vào kho lưu trữ, kể cả khi có nhân viên đi cùng. Chỉ thủ thư được vào kho để kiểm kê hồ sơ.',
+    queries: [
+      ['quy định', 'Điều 7.5 quy định ai có quyền kiểm kê?'],
+      ['trái nghĩa và phủ định', 'Khách được vào kho lưu trữ nếu có người dẫn không?'],
+      ['trái nghĩa và phủ định', 'Kho lưu trữ có ngoại lệ cho khách đi cùng thủ thư không?'],
+      ['đồng nghĩa', 'Ai được bước vào chỗ cất hồ sơ giấy để đếm tài liệu?'],
+      ['tiếng lóng', 'vô kho lưu trữ có nv đi cùng dc hok'],
+      ['tiếng Anh', 'Are guests allowed in the records archive with an escort?'],
+      ['nhiễu', '   KHO-LƯU-TRỮ / khách?!?!'],
+    ],
+  },
+  {
+    text: 'Điều 8.3 — Hoàn tiền vé sự kiện. Người mua được hoàn tiền khi hủy trước giờ mở cửa ít nhất 24 giờ. Khoản hoàn trả về phương thức thanh toán cũ trong 07 ngày làm việc.',
+    queries: [
+      ['quy định', 'Đọc giúp Điều 8.3 về vé sự kiện.'],
+      ['trái nghĩa và phủ định', 'Hủy sát giờ mở cửa có được hoàn tiền vé không?'],
+      ['trái nghĩa và phủ định', 'Hủy sớm 25 giờ có bị từ chối hoàn tiền không?'],
+      ['đồng nghĩa', 'Tiền mua vé được trả lại qua đâu?'],
+      ['tiếng lóng', 'hủy vé trc 24h lấy lại tiền dc k'],
+      ['tiếng Anh', 'How long does an event ticket refund take?'],
+      ['pha ngôn ngữ', 'Refund vé sự kiện qua payment method nào?'],
+    ],
+  },
+  {
+    text: 'Điều 8.30 — Đổi vé sự kiện. Vé chỉ được đổi sang suất diễn khác một lần trước giờ mở cửa ít nhất 48 giờ. Phí đổi vé là 30.000 đồng. Vé đã đổi vẫn mang tên người mua.',
+    queries: [
+      ['quy định', 'Điều 8.30 cho đổi suất mấy lần?'],
+      ['quy định', '8.30'],
+      ['trái nghĩa và phủ định', 'Vé sự kiện đổi lần thứ hai được không?'],
+      ['đồng nghĩa', 'Chuyển qua buổi biểu diễn khác tốn phí bao nhiêu?'],
+      ['tiếng lóng', 'mún đổi suất thì trc bn tiếng v'],
+      ['tiếng Anh', 'What is the fee for changing event tickets?'],
+      ['pha ngôn ngữ', 'Reschedule suất diễn cho người khác dc k?'],
+    ],
+  },
+  {
+    text: 'Mã lớp AT-010. Buổi đào tạo an toàn lao động bắt đầu lúc 08:15 ngày 01/10/2026 tại phòng H-12. Học viên phải có mặt trước 10 phút. Giảng viên là Phạm Hồng Nhung.',
+    queries: [
+      ['mã số', 'AT-010 ở phòng nào?'],
+      ['mã số', 'H-12 đặt cho buổi đào tạo nào?'],
+      ['ngày tháng', 'Buổi học ngày 1/10/2026 bắt đầu mấy giờ?'],
+      ['tiếng lóng', 'lớp at010 mấy h học z'],
+      ['trái nghĩa và phủ định', 'Đào tạo an toàn lao động có được đến sau giờ bắt đầu không?'],
+      ['tiếng Anh', 'Who is the instructor for occupational safety training?'],
+      ['nhiễu', 'ＡＴ－０１０, giờ___?'],
+    ],
+  },
+  {
+    text: 'Mã lớp AT-100. Buổi thực hành sơ cứu bắt đầu lúc 14:00 ngày 12/10/2026 tại phòng H-21. Học viên mang theo sổ tay và bút. Giảng viên là Mai Thanh Bình.',
+    queries: [
+      ['mã số', 'AT-100 ở phòng nào?'],
+      ['mã số', 'H21 xếp cho lớp nào?'],
+      ['ngày tháng', 'Chiều 12-10-2026 diễn ra buổi gì?'],
+      ['tiếng lóng', 'lớp at100 mấy h học z'],
+      ['đồng nghĩa', 'Đi tập cấp cứu cần mang theo thứ gì?'],
+      ['tiếng Anh', 'Who is teaching the first aid workshop?'],
+      ['pha ngôn ngữ', 'First aid phòng nào nhỉ'],
+    ],
+  },
+  {
+    text: 'Điều 12.2 — Phép năm. Người làm đủ 12 tháng có 12 ngày nghỉ phép năm. Đơn xin nghỉ phải gửi trước 03 ngày làm việc. Ngày phép chưa dùng được chuyển sang quý đầu năm sau, tối đa 05 ngày.',
+    queries: [
+      ['quy định', 'Theo Điều 12.2, một năm làm đủ có mấy ngày phép?'],
+      ['trái nghĩa và phủ định', 'Phép năm chưa dùng có bị mất hết vào cuối năm không?'],
+      ['đồng nghĩa', 'Phép dư được cộng dồn tối đa mấy ngày?'],
+      ['tiếng lóng', 'xin off phép năm báo trc bn bữa'],
+      ['tiếng Anh', 'How much unused annual leave can be carried over?'],
+      ['pha ngôn ngữ', 'Annual leave gửi request trước mấy ngày?'],
+      ['nhiễu', ' PhÉp NĂm ....  sang    năm   sau??? '],
+    ],
+  },
+  {
+    text: 'Điều 12.3 — Nghỉ không hưởng lương. Nhân viên xin nghỉ không hưởng lương liên tục trên 05 ngày phải có phê duyệt bằng văn bản của phòng nhân sự. Loại nghỉ này không làm giảm số ngày phép năm còn lại.',
+    queries: [
+      ['quy định', 'Điều 12.3 áp dụng lúc nào?'],
+      ['trái nghĩa và phủ định', 'Nghỉ không lương có bị trừ vào phép năm không?'],
+      ['trái nghĩa và phủ định', 'Nghỉ không hưởng lương sáu ngày có cần văn bản đồng ý không?'],
+      ['đồng nghĩa', 'Ai duyệt đơn nghỉ việc riêng không nhận lương dài ngày?'],
+      ['tiếng lóng', 'off ko lương 6 bữa cần hr duyệt ko'],
+      ['tiếng Anh', 'Does unpaid leave reduce the annual leave balance?'],
+      ['pha ngôn ngữ', 'Unpaid leave trên 5 ngày ai approve?'],
+    ],
+  },
+  {
+    text: 'Điều 16.1 — Nhiệt độ kho lạnh. Ngưỡng thấp nhất là 2 °C, ngưỡng cao nhất là 8 °C. Từ đúng 2 đến đúng 8 °C đều hợp lệ. Thủ kho ghi nhiệt độ mỗi 04 giờ.',
+    queries: [
+      ['quy định', 'Điều 16.1 đưa ra khoảng nhiệt độ nào?'],
+      ['trái nghĩa và phủ định', 'Đúng 8 °C thì kho lạnh vượt ngưỡng chưa?'],
+      ['trái nghĩa và phủ định', 'Kho lạnh dưới 2 độ có đạt yêu cầu không?'],
+      ['đồng nghĩa', 'Mức nhiệt tối đa cho phép trong kho lạnh là bao nhiêu?'],
+      ['tiếng lóng', 'kho lạnh max bn độ z'],
+      ['tiếng Anh', 'What is the minimum temperature in refrigerated storage?'],
+      ['nhiễu', '  KHO LẠNH / ８ ℃ ??? '],
+    ],
+  },
+  {
+    text: 'Sổ theo dõi chất lượng. Biên bản QC-019 ghi 05 mẫu bị loại do nhãn in mờ. Đợt kiểm tra có 25 mẫu và 20 mẫu đạt. Biện pháp xử lý là thay nhãn trước khi xuất xưởng.',
+    queries: [
+      ['mã số', 'QC019'],
+      ['trái nghĩa và phủ định', 'QC-019 kiểm tra được bao nhiêu mẫu không đạt?'],
+      ['trái nghĩa và phủ định', 'QC-019 có phải toàn bộ mẫu đều đạt không?'],
+      ['đồng nghĩa', 'Vì sao sản phẩm bị đánh trượt trong đợt kiểm tra chất lượng?'],
+      ['tiếng lóng', 'qc019 fail mấy mẫu z'],
+      ['tiếng Anh', 'What corrective action was recorded in QC-019?'],
+      ['pha ngôn ngữ', 'QC-019 pass rate tính từ mấy mẫu đạt?'],
+    ],
+  },
+  {
+    text: 'Bảng giá vận chuyển. Đơn tiêu chuẩn SH-040 giao trong 03 ngày làm việc với phí 35.000 đồng. Giao tiêu chuẩn miễn phí cho đơn mua từ đủ 500.000 đồng. Không áp dụng ưu đãi này cho dịch vụ hỏa tốc.',
+    queries: [
+      ['mã số', 'SH-040'],
+      ['trái nghĩa và phủ định', '400 nghìn có đủ điều kiện miễn phí giao tiêu chuẩn không?'],
+      ['trái nghĩa và phủ định', 'Đúng 500.000 đồng giao tiêu chuẩn có bị tính phí không?'],
+      ['đồng nghĩa', 'Cước giao hàng thường bao nhiêu?'],
+      ['tiếng lóng', 'ship thường mấy bữa tới z'],
+      ['tiếng Anh', 'When does standard shipping become free?'],
+      ['pha ngôn ngữ', 'Standard shipping phí bao nhiêu nếu chưa đủ mốc?'],
+    ],
+  },
+  {
+    text: 'Bảng giá vận chuyển. Đơn hỏa tốc SH-004 giao trong 04 giờ với phí 90.000 đồng nội thành. Chỉ nhận đặt dịch vụ hỏa tốc trước 15:00. Không có chính sách miễn phí giao hỏa tốc.',
+    queries: [
+      ['mã số', 'SH-004'],
+      ['trái nghĩa và phủ định', 'Đặt hỏa tốc sau 15:00 có được nhận không?'],
+      ['trái nghĩa và phủ định', 'Hỏa tốc cho đơn 700.000 đồng có được miễn cước không?'],
+      ['đồng nghĩa', 'Giao gấp nội thành tốn bao nhiêu tiền?'],
+      ['tiếng lóng', 'ship gấp giao trg bn h'],
+      ['tiếng Anh', 'What is the cutoff for express delivery?'],
+      ['pha ngôn ngữ', 'Express shipping nội thành charge nhiêu?'],
+    ],
+  },
+  {
+    text: 'Điều 21.2 — Sử dụng ngân sách hội thảo. Chi phí thuê hội trường và thiết bị được thanh toán khi có hóa đơn hợp lệ. Chi phí quà tặng cá nhân không được thanh toán từ ngân sách hội thảo. Hạn mức thuê thiết bị là 4.000.000 đồng.',
+    queries: [
+      ['quy định', 'Điều 21.2 quy định hạn mức thuê thiết bị bao nhiêu?'],
+      ['trái nghĩa và phủ định', 'Quà riêng có được chi từ tiền hội thảo không?'],
+      ['trái nghĩa và phủ định', 'Không có hóa đơn hợp lệ thì tiền thuê hội trường có được thanh toán không?'],
+      ['đồng nghĩa', 'Mức trần chi phí thuê thiết bị hội thảo là gì?'],
+      ['tiếng lóng', 'thuê máy hội thảo max nhiêu'],
+      ['tiếng Anh', 'Does the workshop budget cover personal gifts?'],
+      ['pha ngôn ngữ', 'Budget hội thảo có cover tiền thuê hội trường k?'],
+    ],
+  },
+  {
+    text: 'Danh bạ dịch vụ. Tổng đài hỗ trợ kỹ thuật mở cửa từ 08:00 đến 17:30 thứ Hai đến thứ Sáu. Số điện thoại kỹ thuật là 028 7300 0318. Mã nhánh máy lẻ 042.',
+    queries: [
+      ['mã số', '02873000318 là của bộ phận nào?'],
+      ['mã số', 'Máy lẻ 042 liên hệ ai?'],
+      ['trái nghĩa và phủ định', 'Chủ nhật có gọi được tổng đài hỗ trợ kỹ thuật không?'],
+      ['đồng nghĩa', 'Kênh trợ giúp kỹ thuật trực điện thoại đến mấy giờ?'],
+      ['tiếng lóng', 'sđt support kỹ thuật là j z'],
+      ['tiếng Anh', 'What is the technical support phone number?'],
+      ['pha ngôn ngữ', 'Tech support có trực tới 17:30 không?'],
+    ],
+  },
+  {
+    text: 'Phụ lục tuyển dụng. Đợt tiếp nhận hồ sơ TD-2026-B đóng vào ngày 31/08/2026 lúc 17:00. Ứng viên gửi bản PDF của sơ yếu lý lịch và thư giới thiệu. Không yêu cầu ảnh chân dung.',
+    queries: [
+      ['mã số', 'TD2026B'],
+      ['ngày tháng', 'Đợt nào chốt hồ sơ lúc 17:00 ngày 31/8/2026?'],
+      ['trái nghĩa và phủ định', 'Ứng tuyển TD-2026-B không có ảnh có bị loại không?'],
+      ['đồng nghĩa', 'Nộp CV và thư giới thiệu dưới định dạng gì?'],
+      ['tiếng lóng', 'apply td2026b hnay cần ảnh ko'],
+      ['tiếng Anh', 'Is a portrait required for recruitment round TD-2026-B?'],
+      ['pha ngôn ngữ', 'Deadline gửi CV của đợt tuyển là hôm nào?'],
+    ],
+  },
+]
+
+export const pages = fixture.map(({text}) => text)
+export const cases = fixture.flatMap(({queries}, i) =>
+  queries.map(([group, q]) => ({group, q, page: i + 1}))
+)

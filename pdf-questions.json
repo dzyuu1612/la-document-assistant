@@ -1,0 +1,178 @@
+[
+  {
+    "id": 1,
+    "lang": "vi",
+    "kind": "scan",
+    "q": "Quyết định này mang số hiệu bao nhiêu?",
+    "url": "https://raw.githubusercontent.com/nrl-ai/nom-vn/2c99458ff55d7aa6b8c97398e2f0b1282efbcb73/benchmarks/data/vn_documents_ocr_v2/docs/real_qd_707_ttg.pdf",
+    "file": "vi-scan.pdf",
+    "expected": "707/QĐ-TTg",
+    "page": 1,
+    "sha256": "a803f7b666c511ec2b01d1346785b9ca30356ded821859eb6887bc199dd8b365"
+  },
+  {
+    "id": 2,
+    "lang": "vi",
+    "kind": "scan",
+    "q": "Kế hoạch hành động quốc gia trong quyết định áp dụng cho giai đoạn nào?",
+    "url": "https://raw.githubusercontent.com/nrl-ai/nom-vn/2c99458ff55d7aa6b8c97398e2f0b1282efbcb73/benchmarks/data/vn_documents_ocr_v2/docs/real_qd_707_ttg.pdf",
+    "file": "vi-scan.pdf",
+    "expected": "2026–2030",
+    "page": 1,
+    "sha256": "a803f7b666c511ec2b01d1346785b9ca30356ded821859eb6887bc199dd8b365"
+  },
+  {
+    "id": 3,
+    "lang": "vi",
+    "kind": "scan",
+    "q": "Theo Điều 2, quyết định bắt đầu có hiệu lực khi nào?",
+    "url": "https://raw.githubusercontent.com/nrl-ai/nom-vn/2c99458ff55d7aa6b8c97398e2f0b1282efbcb73/benchmarks/data/vn_documents_ocr_v2/docs/real_qd_707_ttg.pdf",
+    "file": "vi-scan.pdf",
+    "expected": "Kể từ ngày ký ban hành",
+    "page": 1,
+    "sha256": "a803f7b666c511ec2b01d1346785b9ca30356ded821859eb6887bc199dd8b365"
+  },
+  {
+    "id": 4,
+    "lang": "vi",
+    "kind": "scan",
+    "q": "Ngày ký ở đầu quyết định là ngày nào?",
+    "url": "https://raw.githubusercontent.com/nrl-ai/nom-vn/2c99458ff55d7aa6b8c97398e2f0b1282efbcb73/benchmarks/data/vn_documents_ocr_v2/docs/real_qd_707_ttg.pdf",
+    "file": "vi-scan.pdf",
+    "expected": "22/04/2026",
+    "page": 1,
+    "sha256": "a803f7b666c511ec2b01d1346785b9ca30356ded821859eb6887bc199dd8b365"
+  },
+  {
+    "id": 5,
+    "lang": "vi",
+    "kind": "table",
+    "q": "Theo Data Dictionary, kiểu dữ liệu và đơn vị của trường UnitPrice trong bảng Dim Product là gì?",
+    "url": "https://raw.githubusercontent.com/Pkiitti/Retail-Sales-Performance/cbb7c7d5a9a0fa8a0c32d345e164b2dc014f8186/B%C3%A1o%20C%C3%A1o%20Ph%C3%A2n%20T%C3%ADch%20Hi%E1%BB%87u%20Qu%E1%BA%A3%20Kinh%20Doanh%20.pdf",
+    "file": "vi-table.pdf",
+    "expected": "Kiểu Number, đơn vị VND",
+    "page": 2,
+    "sha256": "3f1cebdff1b0046d82f8d27d030e66f2bfc67a1a969bd9ba21897548e5f77dfc"
+  },
+  {
+    "id": 6,
+    "lang": "vi",
+    "kind": "table",
+    "q": "Trong bảng Dim Customer, cột nào là khóa chính dùng để kết nối với Sales Data?",
+    "url": "https://raw.githubusercontent.com/Pkiitti/Retail-Sales-Performance/cbb7c7d5a9a0fa8a0c32d345e164b2dc014f8186/B%C3%A1o%20C%C3%A1o%20Ph%C3%A2n%20T%C3%ADch%20Hi%E1%BB%87u%20Qu%E1%BA%A3%20Kinh%20Doanh%20.pdf",
+    "file": "vi-table.pdf",
+    "expected": "CustomerID",
+    "page": 2,
+    "sha256": "3f1cebdff1b0046d82f8d27d030e66f2bfc67a1a969bd9ba21897548e5f77dfc"
+  },
+  {
+    "id": 7,
+    "lang": "vi",
+    "kind": "embedded-table",
+    "q": "Trong bảng sản phẩm của biểu đồ Miền Bắc, lợi nhuận của Điều hòa Inverter 1HP (9.000 BTU) là bao nhiêu?",
+    "url": "https://raw.githubusercontent.com/Pkiitti/Retail-Sales-Performance/cbb7c7d5a9a0fa8a0c32d345e164b2dc014f8186/B%C3%A1o%20C%C3%A1o%20Ph%C3%A2n%20T%C3%ADch%20Hi%E1%BB%87u%20Qu%E1%BA%A3%20Kinh%20Doanh%20.pdf",
+    "file": "vi-table.pdf",
+    "expected": "153.184.000 đồng",
+    "page": 5,
+    "sha256": "3f1cebdff1b0046d82f8d27d030e66f2bfc67a1a969bd9ba21897548e5f77dfc"
+  },
+  {
+    "id": 8,
+    "lang": "vi",
+    "kind": "embedded-table",
+    "q": "Dòng Total trong bảng sản phẩm Miền Bắc ghi tổng doanh thu chính xác bao nhiêu?",
+    "url": "https://raw.githubusercontent.com/Pkiitti/Retail-Sales-Performance/cbb7c7d5a9a0fa8a0c32d345e164b2dc014f8186/B%C3%A1o%20C%C3%A1o%20Ph%C3%A2n%20T%C3%ADch%20Hi%E1%BB%87u%20Qu%E1%BA%A3%20Kinh%20Doanh%20.pdf",
+    "file": "vi-table.pdf",
+    "expected": "8.543.480.000 đồng",
+    "page": 5,
+    "sha256": "3f1cebdff1b0046d82f8d27d030e66f2bfc67a1a969bd9ba21897548e5f77dfc"
+  },
+  {
+    "id": 9,
+    "lang": "en",
+    "file": "foo.pdf",
+    "url": "https://raw.githubusercontent.com/camelot-dev/camelot/a9a77a11dcc308cac3a3a08d8625f852e6fe2e05/docs/_static/pdf/foo.pdf",
+    "page": 1,
+    "q": "In Table 2-1, what percentage of fuel was saved by eliminating stops for cycle 2012_2?",
+    "expected": "29.2%",
+    "kind": "table",
+    "sha256": "7d6c24e45b38375e322419281cee1335ddb97e00fc86abe9f22afcd8b42e6d82"
+  },
+  {
+    "id": 10,
+    "lang": "en",
+    "file": "foo.pdf",
+    "url": "https://raw.githubusercontent.com/camelot-dev/camelot/a9a77a11dcc308cac3a3a08d8625f852e6fe2e05/docs/_static/pdf/foo.pdf",
+    "page": 1,
+    "q": "What distance in miles is shown for cycle 2145_1 in Table 2-1?",
+    "expected": "11.2 miles",
+    "kind": "table",
+    "sha256": "7d6c24e45b38375e322419281cee1335ddb97e00fc86abe9f22afcd8b42e6d82"
+  },
+  {
+    "id": 11,
+    "lang": "en",
+    "file": "foo.pdf",
+    "url": "https://raw.githubusercontent.com/camelot-dev/camelot/a9a77a11dcc308cac3a3a08d8625f852e6fe2e05/docs/_static/pdf/foo.pdf",
+    "page": 1,
+    "q": "Which cycle has the highest fuel savings from improved speed, and what is its percentage?",
+    "expected": "4171_1, 58.1%",
+    "kind": "table",
+    "sha256": "7d6c24e45b38375e322419281cee1335ddb97e00fc86abe9f22afcd8b42e6d82"
+  },
+  {
+    "id": 12,
+    "lang": "en",
+    "file": "foo.pdf",
+    "url": "https://raw.githubusercontent.com/camelot-dev/camelot/a9a77a11dcc308cac3a3a08d8625f852e6fe2e05/docs/_static/pdf/foo.pdf",
+    "page": 1,
+    "q": "For cycle 4234_1, what percentage of fuel was saved by decreased idling?",
+    "expected": "3.3%",
+    "kind": "table",
+    "sha256": "7d6c24e45b38375e322419281cee1335ddb97e00fc86abe9f22afcd8b42e6d82"
+  },
+  {
+    "id": 13,
+    "lang": "en",
+    "file": "skew.pdf",
+    "url": "https://raw.githubusercontent.com/ocrmypdf/OCRmyPDF/aa861978b181dcb65ad4224efe024f132c6dacec/tests/resources/skew.pdf",
+    "page": 1,
+    "q": "How many simultaneous polyphonic tracks does each LinnSequencer sequence contain?",
+    "expected": "32 tracks",
+    "kind": "scan",
+    "sha256": "6be6b54d49df71351974774404e299b756d8d3cbeb2c4a31f15fae8dd983d72f"
+  },
+  {
+    "id": 14,
+    "lang": "en",
+    "file": "skew.pdf",
+    "url": "https://raw.githubusercontent.com/ocrmypdf/OCRmyPDF/aa861978b181dcb65ad4224efe024f132c6dacec/tests/resources/skew.pdf",
+    "page": 1,
+    "q": "How many MIDI channels can a LinnSequencer track be assigned to?",
+    "expected": "16 MIDI channels",
+    "kind": "scan",
+    "sha256": "6be6b54d49df71351974774404e299b756d8d3cbeb2c4a31f15fae8dd983d72f"
+  },
+  {
+    "id": 15,
+    "lang": "en",
+    "file": "skew.pdf",
+    "url": "https://raw.githubusercontent.com/ocrmypdf/OCRmyPDF/aa861978b181dcb65ad4224efe024f132c6dacec/tests/resources/skew.pdf",
+    "page": 1,
+    "q": "In the Creating a Song section, how many bars can a track be recorded through?",
+    "expected": "999 bars",
+    "kind": "scan",
+    "sha256": "6be6b54d49df71351974774404e299b756d8d3cbeb2c4a31f15fae8dd983d72f"
+  },
+  {
+    "id": 16,
+    "lang": "en",
+    "file": "skew.pdf",
+    "url": "https://raw.githubusercontent.com/ocrmypdf/OCRmyPDF/aa861978b181dcb65ad4224efe024f132c6dacec/tests/resources/skew.pdf",
+    "page": 1,
+    "q": "Which three frames-per-second values are listed for the LinnSequencer tempo setting?",
+    "expected": "24, 25, and 30 frames per second",
+    "kind": "scan",
+    "sha256": "6be6b54d49df71351974774404e299b756d8d3cbeb2c4a31f15fae8dd983d72f"
+  }
+]

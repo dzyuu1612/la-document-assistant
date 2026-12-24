@@ -1,0 +1,143 @@
+# Lá · Trợ lý tài liệu Việt–Anh
+
+Lá đọc tài liệu trên máy Windows, tìm đoạn liên quan và trả lời kèm số trang để bạn đối chiếu. Dùng Lá để tra mã hồ sơ, hỏi điều khoản, tìm hạn thanh toán hoặc đọc số liệu trong PDF. Ứng dụng chạy mô hình Qwen3.5 4B cục bộ và dùng SQLite cho thư viện cá nhân.
+
+[Tài liệu luồng xử lý (Word)](docs/Luong-xu-ly-La.docx) · [Báo cáo kiểm thử](REPORT.md) · [Đối chiếu 156 câu trả lời](doi-chieu.html) · [English quick start](#english-quick-start)
+
+## Cài đặt trên Windows x64
+
+1. Cài Git, Node.js 24 x64 và Ollama. Mở lại PowerShell sau khi cài để cập nhật `PATH`. [Git](https://git-scm.com/install/windows) · [Node.js](https://nodejs.org/en/download) · [Ollama](https://ollama.com/download/windows)
+2. Tải mô hình và lấy mã nguồn. Lần tải đầu cần kết nối mạng và vài GB ổ đĩa.
+
+   ```powershell
+   node --version
+   ollama pull qwen3.5:4b
+   git clone https://github.com/dzyuu1612/la-document-assistant.git
+   Set-Location la-document-assistant
+   ```
+
+3. Chạy `Chay.cmd` từ File Explorer hoặc `.\Chay.cmd` trong PowerShell. Trình chạy cài các gói từ `package-lock.json` khi máy chưa có thư viện, mở ứng dụng và hiện mã mở khóa. Dán mã tại [http://127.0.0.1:3187](http://127.0.0.1:3187).
+
+Để xem log khởi động trực tiếp, chạy `npm ci` rồi `npm start`. Khi máy chủ đã sẵn sàng, chạy `node privacy.mjs` từ PowerShell thứ hai trong cùng thư mục để lấy mã. Dùng `Ctrl+C` tại cửa sổ đang chạy `npm start` để dừng máy chủ.
+
+## Dùng tài liệu mẫu và tệp cá nhân
+
+1. Chọn **Thử PDF mẫu**, hoặc chọn **Thêm tệp** để nhập PDF, DOCX, TXT UTF-8, PNG hay JPEG.
+2. Chọn tài liệu ở thanh bên. Với PDF mẫu, hỏi **Hạn thanh toán là ngày nào?** hoặc thử kiểu gõ **hạn ttoan khi nào z**. Kiểm tra trang 2 trong phần nguồn.
+3. Bấm **VI** hoặc **EN** để đổi giao diện và ngôn ngữ của câu trả lời tiếp theo. Nội dung nguồn vẫn giữ nguyên ngôn ngữ. Ví dụ tiếng Anh là **What is the payment deadline?**
+4. Bấm một đoạn trong danh sách nguồn để xem trang tương ứng. Khi cần tra nhiều trường, hỏi rõ tên các trường và ghi điều kiện cho phần thiếu, ví dụ **Liệt kê số hóa đơn, hạn thanh toán và tổng tiền. Ghi rõ mục nào tài liệu không có.**
+5. Dùng **Khóa** khi rời máy. Dùng **Xóa** trong tài liệu nếu muốn gỡ tài liệu đó khỏi thư viện.
+
+Mỗi câu hỏi xử lý độc lập trên tài liệu đang chọn. Với DOCX, TXT và ảnh, số trang 1 chỉ khối văn bản trích xuất. Với PDF, số trang tính từ trang đầu tệp, kể cả trang bìa.
+
+## Luồng xử lý
+
+```mermaid
+flowchart TD
+    U[Trình duyệt · giao diện VI và EN] --> A[API Node.js · kiểm tra yêu cầu và mã mở khóa]
+    A -->|Nhập tệp| X{Đọc theo định dạng}
+    X -->|PDF có lớp chữ| P[PDF.js đọc từng trang]
+    X -->|PDF scan hoặc ảnh| O[Qwen nhận dạng chữ từ ảnh]
+    X -->|DOCX hoặc TXT| D[Mammoth hoặc bộ đọc UTF-8]
+    P -->|Ảnh lớn đủ điều kiện| O
+    P --> S[SQLite · tên và văn bản được DPAPI bảo vệ]
+    O --> S
+    D --> S
+    A -->|Đặt câu hỏi| R[Tìm đoạn liên quan trong tài liệu đã chọn]
+    S --> R
+    R -->|Tối đa 5 đoạn| M[Qwen trả lời tại llama-server cục bộ]
+    M --> C[Kiểm tra số trang trong câu trả lời]
+    C --> U
+    R -->|Không tìm thấy đoạn| U
+    C -->|Model hoặc nhãn trang lỗi| F[Thông báo và các đoạn nguồn để đọc]
+    F --> U
+```
+
+- **Nhập.** PDF.js lấy lớp chữ theo từng trang. Trang scan được kết xuất ảnh cho OCR. Với trang có chữ, Lá có thể OCR thêm vùng ảnh lớn đủ điều kiện để đọc bảng nhúng. Một số số hiệu viết tay được đọc lại từ vùng đầu trang và đánh dấu khi cần đối chiếu.
+- **Truy xuất.** Lá chia văn bản theo trang thành đoạn tối đa khoảng 1.150 ký tự, chồng 150 ký tự. Trang ngắn có bảng phân cột được giữ liền khối. Thuật toán cân nhắc mã, điều khoản, ngày, số điện thoại, từ đồng nghĩa Việt–Anh, kiểu gõ thiếu dấu và viết tắt khi xếp hạng.
+- **Trả lời.** Lá gửi câu hỏi và tối đa 5 đoạn nguồn từ tài liệu đang mở đến mô hình ở máy này. API trả nội dung, model và danh sách nguồn. Số trang trong nhãn `[trang N]` hoặc `[page N]` phải thuộc tập nguồn đã gửi. Danh sách nguồn là điểm bắt đầu để kiểm chứng từng ý. Nếu model lỗi, các đoạn đã tìm vẫn hiện để bạn đọc.
+- **Giới hạn mỗi lần nhập.** Tối đa 15 MiB, 200 trang PDF, 20 trang cần OCR và 2 triệu ký tự đã trích xuất. PDF có mật khẩu cần được mở khóa ở nguồn trước khi nhập. Chất lượng nhận dạng phụ thuộc vào độ rõ và bố cục. Khi số liệu, ngày tháng hoặc chữ trên con dấu quan trọng, hãy mở tệp gốc để kiểm tra.
+
+### Bố cục mã nguồn
+
+| Tệp | Vai trò |
+| --- | --- |
+| `Chay.cmd`, `index.html`, `client.js`, `style.css` | Khởi động trên Windows và giao diện song ngữ |
+| `server.mjs`, `privacy.mjs` | API, SQLite, mã mở khóa, DPAPI và lời gọi model cục bộ |
+| `extract.mjs`, `regions.mjs` | Trích xuất văn bản, kết xuất ảnh và chọn vùng OCR |
+| `retrieval.mjs`, `clarification.mjs` | Chia đoạn, xếp hạng nguồn và diễn giải câu hỏi |
+| `corpus.mjs`, `rubric.json`, `pdf-questions.json` | Câu hỏi, tiêu chí chấm và nguồn PDF kiểm thử |
+| `run140.mjs`, `run-pdf.mjs`, `*.test.mjs` | Chạy model thật và chạy bộ kiểm thử tự động |
+
+## Dữ liệu và API nội bộ
+
+Máy chủ nghe tại `127.0.0.1:3187`. Mã mở khóa thay đổi khi máy chủ khởi động lại. Trình duyệt giữ mã và lịch sử hỏi đáp trong bộ nhớ tab. Tải lại, bấm **Khóa** hoặc để tab không hoạt động 15 phút sẽ đóng phiên trên tab. Lựa chọn VI hoặc EN được lưu trên trình duyệt.
+
+SQLite lưu tại `%LOCALAPPDATA%\DocViet\docs.sqlite`. Tên tài liệu và văn bản trích xuất được mã hóa bằng Windows DPAPI theo tài khoản hiện tại. Tệp `access.bin` trong cùng thư mục bảo vệ mã mở khóa bằng DPAPI. Tệp gốc và lịch sử hỏi đáp không được lưu vào SQLite. ID, số trang và kích thước dữ liệu vẫn là metadata. Giữ bản gốc nếu cần chuyển sang tài khoản Windows khác. Thiết kế hướng đến thư viện cá nhân trên một máy, dùng cổng loopback mặc định.
+
+Các API tài liệu yêu cầu header `Authorization: Bearer <mã mở khóa>`. Dùng `X-Language: vi` hoặc `X-Language: en` để chọn ngôn ngữ thông báo. Endpoint hỏi đáp cũng nhận `lang` trong JSON. Giữ nguyên địa chỉ `127.0.0.1`, vì máy chủ kiểm tra header Host và Origin.
+
+| Method và đường dẫn | Dữ liệu gửi | Kết quả chính |
+| --- | --- | --- |
+| `GET /status` | — | Trạng thái máy chủ, dùng để kiểm tra đã khởi động |
+| `GET /api/docs` | — | Danh sách `id`, `name`, `count` |
+| `POST /api/docs` | Multipart với trường `file` | HTTP 201 và `id` |
+| `GET /api/docs/{id}` | — | `id`, `name`, `count`, `pages` |
+| `POST /api/docs/{id}/ask` | `{"question":"Hạn thanh toán là ngày nào?","lang":"vi"}` | `answer`, `model`, `sources` chứa `page` và `text` |
+| `DELETE /api/docs/{id}` | — | Xóa bản ghi tài liệu |
+
+## Kiểm thử
+
+```powershell
+npm ci
+npm test
+npm run benchmark
+npm run variants
+```
+
+`npm test` chạy bộ kiểm thử Windows cho API, tìm nguồn, ngôn ngữ, quyền truy cập, PDF và OCR giả lập. `benchmark` chấm vị trí trang đúng. `variants` thử các biến thể gõ. Hai phép đo truy xuất này chấm nguồn riêng với độ chính xác câu trả lời của model.
+
+Chạy lần lượt các lệnh sau khi đã tải Qwen3.5 4B. Cả hai lệnh dành cổng `13188` cho mô hình đánh giá. Dùng tên đầu ra mới cho từng lượt để dễ đối chiếu.
+
+```powershell
+npm run real140 -- answers-140.jsonl
+npm run realpdf -- answers-pdf.jsonl
+```
+
+`real140` ghi kết quả theo `id` và tiếp tục các câu chưa có nếu gọi lại với tên tệp cũ. Kiểm tra tệp `.errors` nếu quá trình gặp phản hồi lỗi. `realpdf` cần tên đầu ra chưa tồn tại. Lệnh tải 4 tệp GitHub được ghim commit, xác minh SHA-256 rồi nhập qua API trong bộ nhớ. Với tệp đã tải sẵn, truyền thư mục chứa chúng sau tên đầu ra, ví dụ `npm run realpdf -- answers-pdf.jsonl .\fixtures-local`. Tên và checksum nằm trong [pdf-questions.json](pdf-questions.json). So sánh từng câu với [rubric.json](rubric.json) hoặc đáp án trong manifest PDF, đồng thời kiểm tra trường `error` và nhãn trang.
+
+| Kiểm thử đã ghi nhận | Điểm ban đầu | Sau sửa 1 | Sau sửa 2 |
+| --- | ---: | ---: | ---: |
+| Câu trả lời trên 140 câu giả lập | 131/140 | 136/140 | 135/140 |
+| Câu trả lời thực tế trên 4 PDF | 9/16 | 14/16 | 16/16 |
+| Bộ kiểm thử Node sau cập nhật | — | — | 188/188 |
+
+Sau một lần chỉnh diễn giải nữa, 5 câu lỗi của lượt 140 câu cuối được chấm lại riêng và đều đúng ý chính. Chưa có lượt đủ 140 câu sau lần chỉnh cuối. PDF ở các lượt sau được dùng lại để xác minh sửa lỗi. Tải `doi-chieu.html` rồi mở bằng trình duyệt để lọc câu theo lỗi và đọc cả đáp án lẫn nguồn mong đợi. [Báo cáo phương pháp và kết quả](REPORT.md)
+
+## Xử lý sự cố
+
+| Hiện tượng | Cách kiểm tra |
+| --- | --- |
+| Không chạy được `node`, `npm` hoặc `ollama` | Mở PowerShell mới, kiểm tra `node --version` và `ollama --version`. Cài Node.js 24 x64 cho gói native trên Windows. |
+| `Chay.cmd` báo `Server not ready` | Đợi vài giây và chạy lại. Dùng `npm start` để xem log, và kiểm tra xem cổng 3187 đang do bản Lá khác sử dụng hay không. |
+| Mã mở khóa không còn hợp lệ | Mở lại `Chay.cmd` để lấy mã của phiên server hiện tại. Sử dụng cùng tài khoản Windows đã khởi động ứng dụng. |
+| Có đoạn nguồn nhưng model chưa trả lời | Kiểm tra `ollama list` có `qwen3.5:4b`. Chờ model tải lần đầu. Đảm bảo bản cài có `node_modules/@cherrystudio/llama-server-win32-x64/llama-server.exe`. |
+| Dùng thư mục model khác | Đặt `$env:OLLAMA_MODELS` tới thư mục có `manifests` và `blobs` trước khi chạy `npm start`. Mặc định Lá đọc thư mục `.ollama/models` trong hồ sơ người dùng. Model mặc định đọc cả trọng số và projector từ manifest. |
+| OCR thiếu trang, bảng hoặc số liệu | Thử ảnh rõ hơn hoặc chia PDF theo giới hạn. Tải lại tài liệu đã nhập bằng bản cũ để chạy bộ trích xuất hiện tại. |
+
+## Thư viện và nguồn PDF trên GitHub
+
+- Đọc lớp chữ PDF, giải mã và kết xuất trang với canvas. [PDF.js](https://github.com/mozilla/pdf.js) · [@napi-rs/canvas](https://github.com/Brooooooklyn/canvas)
+- Đọc chữ trong DOCX. [Mammoth.js](https://github.com/mwilliamson/mammoth.js)
+- Tải Qwen3.5 4B bằng Ollama và chạy suy luận bằng `llama-server` trong gói Windows x64 của Cherry Studio. Ollama được dùng để cung cấp các tệp model, còn Lá gọi `llama-server` trên cổng `13187`. [Ollama](https://github.com/ollama/ollama) · [Qwen3.5 4B](https://ollama.com/library/qwen3.5:4b) · [llama.cpp](https://github.com/ggml-org/llama.cpp) · [Gói Windows](https://www.npmjs.com/package/@cherrystudio/llama-server-win32-x64)
+- Bảo vệ dữ liệu lưu trên Windows và đặt header HTTP. [@primno/dpapi](https://github.com/primno/dpapi) · [Helmet](https://github.com/helmetjs/helmet)
+- Bộ kiểm thử công khai lấy quyết định tiếng Việt dạng scan, báo cáo bán lẻ có bảng nhúng, bảng số liệu tiếng Anh và tài liệu tiếng Anh scan nghiêng. Bốn repo dưới đây cung cấp tệp kiểm thử. Lá tải bản ghim theo commit khi chạy `realpdf`. [nom-vn](https://github.com/nrl-ai/nom-vn) · [Retail-Sales-Performance](https://github.com/Pkiitti/Retail-Sales-Performance) · [Camelot](https://github.com/camelot-dev/camelot) · [OCRmyPDF](https://github.com/ocrmypdf/OCRmyPDF)
+
+## English quick start
+
+1. Install Git, Node.js 24 x64, and Ollama on Windows. Run `ollama pull qwen3.5:4b` to download the model.
+2. Clone this repository and run `Chay.cmd`. Open [http://127.0.0.1:3187](http://127.0.0.1:3187), select **EN**, and paste the unlock code from the terminal.
+3. Try the sample PDF or upload a PDF, DOCX, UTF-8 TXT, PNG, or JPEG. Ask **What is the payment deadline?** and open the page cited in the answer.
+4. Run `npm ci` and `npm test` for automated checks. Run `npm run real140 -- answers-140.jsonl` or `npm run realpdf -- answers-pdf.jsonl` for local-model evaluation.
+
+Lá sends the question and source passages to a model running on your computer. SQLite stores extracted document text protected by Windows DPAPI. For detailed setup, source code paths, upload limits, API calls, and evaluation results, see the Vietnamese sections above and the [Word workflow](docs/Luong-xu-ly-La.docx).

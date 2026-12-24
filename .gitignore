@@ -1,0 +1,41 @@
+# Node dependencies and package manager logs
+node_modules/
+.npm/
+*.log
+
+# Credentials and the local document library
+.env
+.env.*
+!.env.example
+.npmrc
+access.bin
+DocViet/
+data/
+uploads/
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.pem
+*.key
+*.pfx
+
+# Local model weights, generated benchmark output and archives
+.ollama/
+*.gguf
+*.safetensors
+*.jsonl
+*.jsonl.errors
+!/eval/history/*.jsonl
+coverage/
+*.zip
+
+# Local development files
+.vscode/
+.idea/
+.swarm-dod/
+Thumbs.db
+.DS_Store
+~$*.docx

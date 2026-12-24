@@ -1,0 +1,158 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {once} from 'node:events'
+import {DatabaseSync} from 'node:sqlite'
+import {randomUUID} from 'node:crypto'
+import {app} from './server.mjs'
+import {migrate,reveal,protect} from './privacy.mjs'
+import {extract} from './extract.mjs'
+
+const sample='Mẫu giả lập, mã phiếu LA-0069. Tên người nhận Nguyễn Văn Ba.'
+const code=randomUUID()
+async function fixture(t,generate=async()=> 'OK'){
+ const server=app(':memory:',{accessCode:code,generate}).listen(0,'127.0.0.1')
+ await once(server,'listening')
+ t.after(()=>server.close())
+ const url='http://127.0.0.1:'+server.address().port
+ const request=(path='',opts={})=>fetch(url+'/api/docs'+path,{...opts,headers:{Authorization:'Bearer '+code,...opts.headers}})
+ const upload=async(text,name='đơn.txt')=>{
+  const body=new FormData()
+  body.append('file',new Blob([text]),name)
+  return request('',{method:'POST',body})
+ }
+ const add=async text=>(await (await upload(text)).json()).id
+ const ask=(id,question)=>request('/'+id+'/ask',{method:'POST',body:JSON.stringify({question})})
+ return {url,request,upload,add,ask}
+}
+test('Library is locked by default on disk',()=>assert.throws(()=>app('unused.sqlite'),/unlock code/))
+test('Login required before listing local documents',async t=>{
+ const {url,add,request}=await fixture(t)
+ await add(sample)
+ const r=await fetch(url+'/api/docs')
+ assert.equal(r.status,401)
+ assert.deepEqual(Object.keys(await r.json()).sort(),['code','error'])
+ assert.equal((await (await request()).json()).length,1)
+})
+test('Privacy headers for local assets and API',async t=>{
+ const {url,request}=await fixture(t)
+ for(const path of ['/','/client.js','/style.css','/sample.pdf','/api/docs']){
+  const r=path==='/api/docs'?await request():await fetch(url+path)
+  assert.equal(r.status,200)
+  assert.equal(r.headers.get('cache-control'),'no-store')
+  assert.equal(r.headers.get('x-frame-options'),'DENY')
+  assert.equal(r.headers.get('x-content-type-options'),'nosniff')
+  assert.match(r.headers.get('content-security-policy'),/connect-src 'self'/)
+  assert.equal(r.headers.get('referrer-policy'),'no-referrer')
+ }
+})
+test('Only selected text reaches model and no previous questions or filenames',async t=>{
+ const trace=[]
+ const {add,ask}=await fixture(t,async (_,payload)=>{trace.push(JSON.parse(payload));return 'OK'})
+ const other='Phiếu hàng mã LA-9824. Nội dung ví dụ khác.'
+ const a=await add(sample),b=await add(other)
+ for(const [id,text] of [[a,sample],[b,other],[a,sample]]){
+  const response=await (await ask(id,'Mã phiếu?')).json()
+  assert.deepEqual(response.sources,[{page:1,text}])
+  assert.deepEqual(trace.at(-1),{question:'Mã phiếu?',sources:response.sources})
+ }
+ assert.equal(trace.length,3)
+})
+test('Unknown identifier does not send a model request',async t=>{
+ let called=false
+ const {add,ask}=await fixture(t,async()=>{called=true})
+ const r=await (await ask(await add(sample),'LA-9999')).json()
+ assert.deepEqual(r.sources,[])
+ assert.equal(called,false)
+})
+test('Deleted record no longer selectable',async t=>{
+ const {add,request,ask}=await fixture(t)
+ const id=await add(sample)
+ await request('/'+id,{method:'DELETE'})
+ assert.deepEqual(await (await request()).json(),[])
+ assert.equal((await ask(id,'Mã phiếu')).status,404)
+})
+test('Model error details remain local',async t=>{
+ const {ask,add}=await fixture(t,async()=>{throw Error('internal fixture message')})
+ const r=await (await ask(await add(sample),'Mã phiếu')).json()
+ assert.ok(r.fallback)
+ assert.ok(!JSON.stringify(r).includes('internal fixture message'))
+})
+test('DPAPI UTF-8 round trip for filenames, multiple scripts and pages',()=>{
+ for(const text of ['Hồ sơ 2026.pdf',sample,'🍀','Đà Nẵng','New York','a'.repeat(50000)]){
+  const encrypted=protect(text)
+  assert.equal(reveal(encrypted),text)
+  assert.notDeepEqual(encrypted,Buffer.from(text))
+ }
+})
+test('Migration checks content before commit and is repeatable',()=>{
+ const db=new DatabaseSync(':memory:')
+ try{
+  db.exec('CREATE TABLE docs(id INTEGER PRIMARY KEY,name TEXT,pages TEXT)')
+  db.prepare('INSERT INTO docs VALUES(1,?,?)').run('tệp.txt',JSON.stringify([sample]))
+  migrate(db);migrate(db)
+  const row=db.prepare('SELECT * FROM docs').get()
+  assert.equal(reveal(row.name),'tệp.txt')
+  assert.deepEqual(JSON.parse(reveal(row.pages)),[sample])
+ }finally{db.close()}
+})
+test('Incomplete import rolls back the entire batch',()=>{
+ const db=new DatabaseSync(':memory:')
+ try{
+  db.exec('CREATE TABLE docs(id INTEGER PRIMARY KEY,name TEXT,pages TEXT)')
+  const add=db.prepare('INSERT INTO docs VALUES(?,?,?)')
+  add.run(1,'mẫu.txt',JSON.stringify([sample]));add.run(2,'blank.txt','')
+  assert.throws(()=>migrate(db))
+  assert.equal(db.prepare('SELECT name FROM docs WHERE id=1').get().name,'mẫu.txt')
+ }finally{db.close()}
+})
+for(const value of [null,{},[],42,true,'','    ','\n','...','😂','\u200b','a'.repeat(1501)]){
+ test('Invalid question '+JSON.stringify(value).slice(0,16),async t=>{
+  const {add,ask}=await fixture(t)
+  assert.equal((await ask(await add(sample),value)).status,400)
+ })
+}
+for(const [name,bytes] of [['empty.txt',Buffer.alloc(0)],['notes.csv',Buffer.from('sample')],['blank.txt',Buffer.from('   ')],['text.txt',Buffer.from([255])],['long.txt',Buffer.alloc(2000001,65)]]){
+ test('File validation '+name,async()=>assert.rejects(extract(name,bytes)))
+}
+import {retrieve} from './retrieval.mjs'
+import {pages,cases} from './corpus.mjs'
+for(const {q,page} of cases){
+ test('Page '+page+' · '+q,()=>{
+  const sources=retrieve(pages,q)
+  assert.equal(sources[0]?.page,page)
+  for(const s of sources)assert.ok(pages[s.page-1].includes(s.text))
+ })
+}
+test('Grouped short hotline',()=>assert.equal(retrieve(['Kế toán 1900 9999','Tổng đài 1900 1234'],'19001234')[0]?.page,2))
+for(const code of ['XX-71209','PX-0000000007','Điều 8.300','Article 77.3','INV-0007']){
+ test('No matching reference '+code,()=>assert.deepEqual(retrieve(pages,code),[]))
+}
+test('Invalid citation does not appear as an answer',async t=>{
+ const {add,ask}=await fixture(t,async()=> 'Mẫu [trang 82]')
+ const response=await (await ask(await add(sample),'Mã phiếu?')).json()
+ assert.equal(response.fallback,true)
+})
+test('Question normalization preserves codes and amounts',async t=>{
+ let corrected
+ const {add,ask}=await fixture(t,async (_,request)=>{corrected=JSON.parse(request).question;return 'OK'})
+ await ask(await add('Hóa đơn AB-002. Tổng tiền 900 đồng.'),'bill AB-002 hết bn z?')
+ assert.match(corrected,/AB-002 tổng cộng bao nhiêu tiền/)
+})
+test('Bounded generation and recovery after two concurrent requests',async t=>{
+ const {promise:full,resolve:started}=Promise.withResolvers()
+ const {promise:resume,resolve:finish}=Promise.withResolvers()
+ let count=0
+ const {add,ask}=await fixture(t,async()=>{
+  if(++count===2)started()
+  await resume
+  return 'OK'
+ })
+ const id=await add(sample)
+ const first=ask(id,'Mã phiếu?'),second=ask(id,'Mã phiếu?')
+ await full
+ try{assert.equal((await ask(id,'Mã phiếu?')).status,429)}
+ finally{finish()}
+ assert.equal((await first).status,200)
+ assert.equal((await second).status,200)
+ assert.equal((await ask(id,'Mã phiếu?')).status,200)
+})

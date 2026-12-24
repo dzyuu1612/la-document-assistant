@@ -1,0 +1,262 @@
+{
+  "total": 30,
+  "top1": 30,
+  "top5": 30,
+  "results": [
+    {
+      "q": "wfh tối đa bn buổi 1 tuần z",
+      "expected": 1,
+      "rank": [
+        1,
+        2,
+        4
+      ]
+    },
+    {
+      "q": "remote work limit per week?",
+      "expected": 1,
+      "rank": [
+        1,
+        2
+      ]
+    },
+    {
+      "q": "Mục 3.1",
+      "expected": 1,
+      "rank": [
+        1
+      ]
+    },
+    {
+      "q": "intern có dc wfh hem",
+      "expected": 2,
+      "rank": [
+        2
+      ]
+    },
+    {
+      "q": "muc 3.10 noi j",
+      "expected": 2,
+      "rank": [
+        2
+      ]
+    },
+    {
+      "q": "Thực tập sinh làm tại nhà được chứ?",
+      "expected": 2,
+      "rank": [
+        2,
+        5,
+        1
+      ]
+    },
+    {
+      "q": "DH0021 ai nhận",
+      "expected": 3,
+      "rank": [
+        3
+      ]
+    },
+    {
+      "q": "đơn của chị Hà hết nhiu xiền",
+      "expected": 3,
+      "rank": [
+        3,
+        4,
+        10
+      ]
+    },
+    {
+      "q": "DH-0021, when will it arrive?",
+      "expected": 3,
+      "rank": [
+        3
+      ]
+    },
+    {
+      "q": "DH-0210 bao tiền",
+      "expected": 4,
+      "rank": [
+        4
+      ]
+    },
+    {
+      "q": "Tuấn An ở q mấy?",
+      "expected": 4,
+      "rank": [
+        4,
+        1,
+        3,
+        8,
+        11
+      ]
+    },
+    {
+      "q": "ngày 05/12/2026 nhận đơn nào?",
+      "expected": 4,
+      "rank": [
+        4,
+        3,
+        1,
+        5,
+        6
+      ]
+    },
+    {
+      "q": "Mấy h mở cửa chủ nhật",
+      "expected": 5,
+      "rank": [
+        5,
+        8,
+        11
+      ]
+    },
+    {
+      "q": "Sunday opening hours?",
+      "expected": 5,
+      "rank": [
+        5
+      ]
+    },
+    {
+      "q": "nhà sách ngày thường mở cửa lúc mấy giờ",
+      "expected": 5,
+      "rank": [
+        5,
+        6,
+        11,
+        8,
+        12
+      ]
+    },
+    {
+      "q": "mấy h đóng cửa",
+      "expected": 6,
+      "rank": [
+        6,
+        8,
+        11,
+        3,
+        4
+      ]
+    },
+    {
+      "q": "Quầy đổi trả nhận lúc 20h30 k?",
+      "expected": 6,
+      "rank": [
+        6,
+        9,
+        5,
+        11,
+        12
+      ]
+    },
+    {
+      "q": "closing time for the bookstore?",
+      "expected": 6,
+      "rank": [
+        6
+      ]
+    },
+    {
+      "q": "6t có mất tiền vé vào cửa k",
+      "expected": 7,
+      "rank": [
+        7,
+        5,
+        3,
+        4,
+        10
+      ]
+    },
+    {
+      "q": "bé 5 tuổi vào cửa miễn phí hả",
+      "expected": 7,
+      "rank": [
+        7,
+        8,
+        5
+      ]
+    },
+    {
+      "q": "xe đạp gửi mất tiền không",
+      "expected": 8,
+      "rank": [
+        8,
+        3,
+        4,
+        10
+      ]
+    },
+    {
+      "q": "đậu xe máy tốn nhiêu?",
+      "expected": 8,
+      "rank": [
+        8,
+        11
+      ]
+    },
+    {
+      "q": "19005612",
+      "expected": 9,
+      "rank": [
+        9
+      ]
+    },
+    {
+      "q": "hotline warranty",
+      "expected": 9,
+      "rank": [
+        9
+      ]
+    },
+    {
+      "q": "gửi CV qua đâu?",
+      "expected": 10,
+      "rank": [
+        10,
+        8
+      ]
+    },
+    {
+      "q": "recruitment email?",
+      "expected": 10,
+      "rank": [
+        10
+      ]
+    },
+    {
+      "q": "mt101 thợ nào",
+      "expected": 11,
+      "rank": [
+        11
+      ]
+    },
+    {
+      "q": "ai phụ trách thang máy?",
+      "expected": 11,
+      "rank": [
+        11,
+        8
+      ]
+    },
+    {
+      "q": "MT-110 time?",
+      "expected": 12,
+      "rank": [
+        12
+      ]
+    },
+    {
+      "q": "anh Võ Hải tới mấy giờ",
+      "expected": 12,
+      "rank": [
+        12,
+        5,
+        6,
+        8,
+        11
+      ]
+    }
+  ]
+}

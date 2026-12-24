@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Lá · Trợ lý tài liệu</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <svg hidden xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-leaf" viewBox="0 0 24 24"><path d="M20 4c0 9-4 14-10 14a5 5 0 0 1-5-5C5 7 10 4 20 4Z"/><path d="M4 20 14 10"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-file" viewBox="0 0 24 24"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10Zm0 0v7h7M8 14h8m-8 3h6"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13m-7 4v5m3-5v5"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-comment" viewBox="0 0 24 24"><path d="M5 5h14v11H9l-4 3Zm3 4h8m-8 3h5"/></symbol>
+    <symbol fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" id="i-shield" viewBox="0 0 24 24"><path d="m12 3 7 3v5c0 4.4-3 7.3-7 10-4-2.7-7-5.6-7-10V6Zm-3 8 2 2 4-4"/></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark"><svg width="21" height="21" aria-hidden="true"><use href="#i-leaf"/></svg></span>
+      <strong class="brand-name">Lá</strong>
+      <span class="brand-divider" aria-hidden="true">/</span>
+      <span class="brand-description" data-copy="subtitle">Trợ lý tài liệu</span>
+    </div>
+    <div class="header-actions">
+      <span class="local">
+        <svg width="16" height="16" aria-hidden="true"><use href="#i-shield"/></svg>
+        <span data-copy="local">Chạy trên máy</span>
+      </span>
+      <button hidden id="lock" class="button" data-copy="lock"></button><div class="language-switch" role="group" data-label="language">
+        <button id="vi" type="button" lang="vi" aria-label="Tiếng Việt" title="Tiếng Việt" aria-pressed="true">VI</button>
+        <button id="en" type="button" lang="en" aria-label="English" title="English" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <section id="gate" hidden><form id="unlock">
+<h1 data-copy="unlock"></h1><p data-copy="unlockHelp"></p>
+<input id="pass" type="password" autocomplete="off" required maxlength="64" data-label="code" data-placeholder="code">
+<button class="button primary" data-copy="open"></button><p role="alert" id="notice"></p>
+</form></section><main class="workspace" hidden>
+    <aside class="library" aria-labelledby="library-title">
+      <div class="pane-header">
+        <h2 id="library-title" data-copy="library">Thư viện</h2>
+        <button id="upload" type="button" class="button primary">
+          <svg width="16" height="16" aria-hidden="true"><use href="#i-plus"/></svg>
+          <span data-copy="add">Thêm tệp</span>
+        </button>
+      </div>
+      <label class="search-field">
+        <svg width="16" height="16" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="search" type="search" data-label="search" data-placeholder="search" autocomplete="off" placeholder="Tìm tài liệu">
+      </label>
+      <nav id="docs" data-label="library"></nav>
+      <input hidden type="file" id="file" accept=".pdf,.docx,.txt,.png,.jpg,.jpeg" data-label="pick">
+    </aside>
+
+    <div class="content">
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+      <section id="empty" class="empty" aria-labelledby="empty-title">
+        <div class="drop-zone" id="drop-zone">
+          <div class="file-mark" aria-hidden="true"></div>
+          <h1 id="empty-title" data-copy="emptyTitle">Đọc và hỏi về tài liệu</h1>
+          <p data-copy="emptyDescription">Thả tệp vào đây để đọc từng trang và tìm câu trả lời kèm nguồn.</p>
+          <div class="actions">
+            <button type="button" class="button primary" id="pick" data-copy="pick">Chọn tệp</button>
+            <button type="button" class="button" id="demo" data-copy="demo">Thử PDF mẫu</button>
+          </div>
+          <small data-copy="formats">PDF, DOCX, TXT, PNG, JPG · Tối đa 15 MB</small>
+        </div>
+      </section>
+
+      <div id="document" class="document-layout" hidden>
+        <section class="reader" aria-labelledby="title">
+          <div class="pane-header">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-file"/></svg>
+            <h1 id="title"></h1>
+            <button type="button" id="remove" class="button icon-button" data-label="remove" data-title="remove">
+              <svg width="17" height="17" aria-hidden="true"><use href="#i-trash"/></svg>
+            </button>
+          </div>
+          <div class="reader-scroll" id="reader-scroll">
+            <article id="paper" class="paper"></article>
+          </div>
+          <footer class="pagination">
+            <button type="button" id="prev" class="button icon-button" data-label="previous" data-title="previous">
+              <svg width="18" height="18" aria-hidden="true"><use href="#i-left"/></svg>
+            </button>
+            <span id="counter" aria-live="polite"></span>
+            <button type="button" id="next" class="button icon-button" data-label="next" data-title="next">
+              <svg width="18" height="18" aria-hidden="true"><use href="#i-right"/></svg>
+            </button>
+          </footer>
+        </section>
+
+        <section class="assistant" aria-labelledby="chat-title">
+          <div class="pane-header">
+            <svg width="18" height="18" aria-hidden="true"><use href="#i-comment"/></svg>
+            <h2 id="chat-title" data-copy="assistant">Hỏi đáp</h2>
+          </div>
+          <div id="chat" class="chat" role="log" data-label="assistant"></div>
+          <form id="ask-form" class="composer">
+            <textarea id="question" rows="2" required maxlength="1500" data-label="question" data-placeholder="question"></textarea>
+            <button class="button primary" id="send" type="submit" data-copy="send">Gửi</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-detail">
+    <form method="dialog">
+      <h2 id="delete-title" data-copy="deleteTitle">Xóa tài liệu?</h2>
+      <p id="delete-detail"></p>
+      <div class="dialog-actions">
+        <button class="button" value="cancel" autofocus data-copy="cancel">Hủy</button>
+        <button class="button danger" value="delete" data-copy="delete">Xóa</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/client.js"></script>
+</body>
+</html>
