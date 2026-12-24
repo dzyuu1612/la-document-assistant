@@ -112,7 +112,7 @@ npm run realpdf -- answers-pdf.jsonl
 | Câu trả lời thực tế trên 4 PDF | 9/16 | 14/16 | 16/16 |
 | Bộ kiểm thử Node sau cập nhật | — | — | 188/188 |
 
-Sau một lần chỉnh diễn giải nữa, 5 câu lỗi của lượt 140 câu cuối được chấm lại riêng và đều đúng ý chính. Chưa có lượt đủ 140 câu sau lần chỉnh cuối. PDF ở các lượt sau được dùng lại để xác minh sửa lỗi. Tải `doi-chieu.html` rồi mở bằng trình duyệt để lọc câu theo lỗi và đọc cả đáp án lẫn nguồn mong đợi. [Báo cáo phương pháp và kết quả](REPORT.md)
+Sau một lần chỉnh diễn giải nữa, 5 câu lỗi của lượt 140 câu cuối được chấm lại riêng và đều đúng ý chính. Lượt xác nhận trên bản GitHub chạy đủ 140 câu bằng Qwen3.5 4B. Đúng ý chính 139/140 câu, có nhãn đúng trang 138/140 câu. Xem [kết quả từng câu](eval/history/publication140.jsonl). PDF ở các lượt sau được dùng lại để xác minh sửa lỗi. Tải `doi-chieu.html` rồi mở bằng trình duyệt để lọc câu theo lỗi và đọc cả đáp án lẫn nguồn mong đợi. [Báo cáo phương pháp và kết quả](REPORT.md)
 
 ## Xử lý sự cố
 

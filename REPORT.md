@@ -9,9 +9,17 @@ Tải [doi-chieu.html](doi-chieu.html) và mở bằng trình duyệt để lọ
 
 Chấm thủ công theo rubric.json và pdf-questions.json. Chấp nhận ý tương đương, loại câu sai phủ định, điều kiện, số liệu hoặc thêm thông tin sai. Đếm riêng nhãn [trang N] hoặc [page N] khớp trang kỳ vọng.
 
-- baseline140, revised140, final140 chạy qua ask. Lượt ba sửa 9 lỗi ban đầu nhưng sai ở 25, 40, 48, 52, 80. Sau khi chỉnh cách diễn giải, targeted140 ghi 5/5 đúng ý chính khi chạy riêng. Câu 25 vẫn diễn đạt chưa tự nhiên. Chưa chạy lại trọn bộ sau thay đổi cuối.
+- baseline140, revised140, final140 chạy qua ask. Lượt ba sửa 9 lỗi ban đầu nhưng sai ở 25, 40, 48, 52, 80. Sau khi chỉnh cách diễn giải, targeted140 ghi 5/5 đúng ý chính khi chạy riêng. Câu 25 vẫn diễn đạt chưa tự nhiên. Lượt xác nhận bên dưới chạy sau thay đổi cuối.
 - pdf-before, pdf-after, pdf-final chạy qua API trong bộ nhớ. Chốt câu hỏi và đáp án trước khi chạy. Lượt đầu có 4 câu không đến được model do lỗi giải mã JBIG2. Đã sửa đường dẫn WASM, đọc lại vùng số hiệu, bổ sung OCR ảnh bảng trên trang có chữ và giữ bảng ngắn liền nhau. Chỉ lượt đầu đo dữ liệu mới.
 - OCR vẫn có thể sai ngày trên dấu và số nhỏ. Trang có cả chữ và hình chỉ xử lý thêm vùng ảnh lớn nhất đủ điều kiện. Tải lại PDF cũ để trích xuất lại.
+
+## Lượt xác nhận bản GitHub
+
+Chạy đủ 140 câu bằng Qwen3.5 4B, trên cùng 20 trang giả lập và bộ đáp án đã dùng ở trên. Đúng ý chính **139/140**. Trang mong đợi đứng đầu trong **140/140** câu và có trong danh sách nguồn của **140/140** câu. Nhãn trong lời đáp khớp trang mong đợi ở **138/140** câu. Mã câu thiếu nhãn chuẩn hoặc nhãn hợp lệ cho trang kỳ vọng là 96, 115.
+
+Câu 127 gán số của tổng đài cho máy lẻ 042. Câu 58 trả đúng điều khoản đổi vé và dẫn trang 9, nhưng kèm các đoạn không liên quan. Câu 58 được tính đúng ý chính.
+
+Xem [kết quả từng câu](eval/history/publication140.jsonl). Bảng và trình đối chiếu HTML phía trên giữ số liệu lịch sử của ba lượt đo trước.
 
 ## Phụ lục · Đợt trước
 
