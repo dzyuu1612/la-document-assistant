@@ -21,6 +21,24 @@ Câu 127 gán số của tổng đài cho máy lẻ 042. Câu 58 trả đúng đ
 
 Xem [kết quả từng câu](eval/history/publication140.jsonl). Bảng và trình đối chiếu HTML phía trên giữ số liệu lịch sử của ba lượt đo trước.
 
+## Kiểm thử lại sau sửa tổng đài và dẫn trang
+
+| Phép đo trên cùng 140 câu | Bản GitHub trước | Sau khi sửa |
+|---|---:|---:|
+| Câu trả lời đúng ý chính theo đáp án đối chiếu | 139/140 | 140/140 |
+| Nhãn trong lời đáp khớp trang mong đợi | 138/140 | 140/140 |
+| Trang mong đợi xếp đầu danh sách nguồn | 140/140 | 140/140 |
+
+Chạy mới đủ 140 câu bằng Qwen3.5 4B cục bộ. Ba câu sửa có trong lượt chạy đầy đủ.
+
+- **96.** Nhiệt độ tối đa của kho lạnh là 8 °C [trang 14].
+- **115.** Đơn hỏa tốc 700.000 đồng không được miễn cước [trang 17].
+- **127.** Số được hỏi thuộc bộ phận hỗ trợ kỹ thuật [trang 19].
+
+Câu 58 có thêm chi tiết ngoài phạm vi câu hỏi, dù trả đúng điều khoản chính. Kết quả 140/140 phản ánh ý chính và nhãn trang kỳ vọng trên bộ câu hỏi này.
+
+[Kết quả từng câu](eval/history/citation-review140.jsonl) · [Đáp án đối chiếu](rubric.json)
+
 ## Phụ lục · Đợt trước
 
 | Phép đo | Trước | Sau | Cách đọc |

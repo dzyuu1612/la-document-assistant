@@ -24,6 +24,10 @@ export function guidance(question,lang){
   hint+=lang==='vi'?' Phân biệt đổi lịch, hủy, và chuyển nhượng. Nếu không có quyền thay người thì không được suy diễn là có thể đổi người.':'Distinguish rescheduling from cancellation and transfer.'
  if(/bảng|table|percentage|cycle|total|doanh thu|lợi nhuận/iu.test(question))
   hint+=lang==='vi'?' Đối chiếu cả tên dòng, cột và khu vực. Chỉ trả giá trị chính xác của ô và đơn vị kèm [trang N]. Không thêm mốc năm hay lời giải thích nếu không được hỏi.':'Use the exact row, column and units. Report only the requested cells.'
+ if(/điện thoại|tổng đài|hotline|máy lẻ|sđt|bộ phận nào|\b(?:phone|extension|switchboard)\b/iu.test(question))
+  hint+=lang==='vi'
+   ? ' Phân biệt số điện thoại của tổng đài và mã máy lẻ. Khi hỏi số hoặc máy lẻ liên hệ ai, trả tên bộ phận theo nguồn trước. Chỉ nêu máy lẻ riêng nếu cần, giữ đúng vai trò của mỗi số.'
+   : ' Distinguish the main phone number from an extension. When asked whom to contact for either, give the department name from the source first. Label an extension separately if relevant.'
  if(lang==='vi'){
   if(/^[\p{L}]{1,8}[\s._/-]*\d+[\p{L}\d./_-]*[?! ]*$/u.test(question))
     hint+=' Đây là yêu cầu tra cứu mã. Tóm tắt các trường của đúng mã đó, gồm người nhận và địa chỉ nếu có. Bỏ qua chi tiết chung không gắn rõ với mã.'
@@ -35,7 +39,6 @@ export function guidance(question,lang){
     hint+=' Chỉ trích quy tắc liên quan trực tiếp, tách riêng điều kiện phê duyệt, đăng ký với quyền lợi. Không gộp các điều kiện ở câu khác.'
   if(/sát giờ|sát ngày/iu.test(question))
     hint+=' Áp dụng điều kiện cho trường hợp chỉ còn rất ít thời gian, kết luận rõ người hỏi có đủ điều kiện hay không.'
-  if(/máy lẻ|điện thoại.*ai/iu.test(question))hint+=' Ghi tên bộ phận phụ trách nếu có.'
  }
  if(/\bguests?\b/iu.test(question))hint+=' Answer only for guests. Do not generalize to other roles.'
  if(/sớm \d+ giờ/iu.test(question))hint+=' So sánh số giờ báo trước với thời hạn tối thiểu bằng phép tính. Báo sớm hơn nghĩa là số giờ lớn hơn.'

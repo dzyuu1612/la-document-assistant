@@ -89,6 +89,14 @@ const assets=new Map([
 function requestLanguage(language){
  return typeof language==='string' && language.toLowerCase().trim()==='en'?'en':'vi'
 }
+function citedPages(answer, availablePages){
+ if(typeof answer!=='string'||!answer.trim())throw Error('Missing answer')
+ const pages=new Set([...answer.matchAll(/\[(?:trang|page)\s+(\d+)\]/giu)].map(([,number])=>Number(number)))
+ for(const page of pages){
+  if(!availablePages.has(page))throw Error('Unknown citation')
+ }
+ return pages
+}
 export async function ask(pages,question,lang,generate=chat){
  const sources=retrieve(pages,question)
  if(!sources.length)return {answer:lang==='vi'?'Không tìm thấy thông tin phù hợp trong tài liệu.':'No matching information in this document.',sources,model:messages[lang].search}
@@ -98,14 +106,33 @@ export async function ask(pages,question,lang,generate=chat){
     .replace(/(?<![\p{L}\d_-])(?:bn|bnh)(?![\p{L}\d_-])/gu,'bao nhiêu')
     .replace(/(?<![\p{L}\d_-])(?:đc|dc)(?![\p{L}\d_-])/gu,'được')
     .replace(/(?<![\p{L}\d_-])(?:ko|hok|k0)(?![\p{L}\d_-])/gu,'không')
-  let answer=await generate(answerInstructions[lang]+guidance(natural,lang),JSON.stringify({question:natural,sources}))
-  if(typeof answer!=='string'||!answer.trim())throw Error('Missing answer')
-  for(const [,number] of answer.matchAll(/\[(?:trang|page)\s+(\d+)\]/giu)){
-   if(!sources.some(s=>s.page===Number(number)))throw Error('Unknown citation')
-  }
-  const distinct=[...new Set(sources.map(s=>s.page))]
-  if(distinct.length===1&&!/\[(?:trang|page)\s+\d+\]/iu.test(answer)){
-    answer+=' '+(lang==='vi'?'[trang ':'[page ')+distinct[0]+']'
+  const instructions=answerInstructions[lang]+guidance(natural,lang)
+  const payload=JSON.stringify({question:natural,sources})
+  let answer=await generate(instructions,payload)
+  const availablePages=new Set(sources.map(source=>source.page))
+  const primary=sources[0].page
+  const citation=lang==='vi'?'[trang '+primary+']':'[page '+primary+']'
+  const originalPages=citedPages(answer,availablePages)
+  if(availablePages.size===1&&!originalPages.size){
+   answer+=' '+citation
+  }else if(!originalPages.has(primary)){
+   // Ground any replacement in one page so an omitted label can be restored.
+   const reviewSources=sources.filter(source=>source.page===primary)
+   const reviewPages=new Set([primary])
+   const review=lang==='vi'
+    ? ' Kiểm tra đoạn '+citation+'. Nếu đoạn này trả lời trực tiếp, trả lời ngắn và dẫn '+citation+'. Nếu đoạn này thiếu căn cứ, chỉ trả đúng [NO_SUPPORT].'
+    : ' Check the passage on '+citation+'. If it directly answers the question, cite '+citation+' in your concise answer. If it lacks the evidence, return exactly [NO_SUPPORT].'
+   try{
+    const revised=await generate(instructions+review,JSON.stringify({question:natural,sources:reviewSources}))
+    if(!revised.includes('[NO_SUPPORT]')){
+     const revisedPages=citedPages(revised,reviewPages)
+     answer=revisedPages.size?revised:revised+' '+citation
+     return {answer,sources,model}
+    }
+   }catch(error){
+    if(!originalPages.size)throw error
+   }
+   if(!originalPages.size)throw Error('Missing citation')
   }
   return {answer,sources,model}
  }catch{

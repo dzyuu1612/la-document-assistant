@@ -55,7 +55,7 @@ flowchart TD
 
 - **Nhập.** PDF.js lấy lớp chữ theo từng trang. Trang scan được kết xuất ảnh cho OCR. Với trang có chữ, Lá có thể OCR thêm vùng ảnh lớn đủ điều kiện để đọc bảng nhúng. Một số số hiệu viết tay được đọc lại từ vùng đầu trang và đánh dấu khi cần đối chiếu.
 - **Truy xuất.** Lá chia văn bản theo trang thành đoạn tối đa khoảng 1.150 ký tự, chồng 150 ký tự. Trang ngắn có bảng phân cột được giữ liền khối. Thuật toán cân nhắc mã, điều khoản, ngày, số điện thoại, từ đồng nghĩa Việt–Anh, kiểu gõ thiếu dấu và viết tắt khi xếp hạng.
-- **Trả lời.** Lá gửi câu hỏi và tối đa 5 đoạn nguồn từ tài liệu đang mở đến mô hình ở máy này. API trả nội dung, model và danh sách nguồn. Số trang trong nhãn `[trang N]` hoặc `[page N]` phải thuộc tập nguồn đã gửi. Danh sách nguồn là điểm bắt đầu để kiểm chứng từng ý. Nếu model lỗi, các đoạn đã tìm vẫn hiện để bạn đọc.
+- **Trả lời.** Lá gửi câu hỏi và tối đa 5 đoạn nguồn từ tài liệu đang mở đến mô hình ở máy này. API trả nội dung, model và danh sách nguồn. Số trang trong nhãn `[trang N]` hoặc `[page N]` phải thuộc tập nguồn đã gửi. Khi nguồn trải nhiều trang và câu trả lời chưa dẫn trang được xếp đầu, Lá cho model đọc riêng trang đó và kiểm tra xem nó có đủ thông tin để trả lời hay không. Khi đủ căn cứ, Lá có thể bổ sung nhãn của trang vừa đọc. Nếu chưa có câu trả lời có dẫn trang, các đoạn đã tìm vẫn hiện để bạn đọc.
 - **Giới hạn mỗi lần nhập.** Tối đa 15 MiB, 200 trang PDF, 20 trang cần OCR và 2 triệu ký tự đã trích xuất. PDF có mật khẩu cần được mở khóa ở nguồn trước khi nhập. Chất lượng nhận dạng phụ thuộc vào độ rõ và bố cục. Khi số liệu, ngày tháng hoặc chữ trên con dấu quan trọng, hãy mở tệp gốc để kiểm tra.
 
 ### Bố cục mã nguồn
@@ -112,7 +112,7 @@ npm run realpdf -- answers-pdf.jsonl
 | Câu trả lời thực tế trên 4 PDF | 9/16 | 14/16 | 16/16 |
 | Bộ kiểm thử Node sau cập nhật | — | — | 188/188 |
 
-Sau một lần chỉnh diễn giải nữa, 5 câu lỗi của lượt 140 câu cuối được chấm lại riêng và đều đúng ý chính. Lượt xác nhận trên bản GitHub chạy đủ 140 câu bằng Qwen3.5 4B. Đúng ý chính 139/140 câu, có nhãn đúng trang 138/140 câu. Xem [kết quả từng câu](eval/history/publication140.jsonl). PDF ở các lượt sau được dùng lại để xác minh sửa lỗi. Tải `doi-chieu.html` rồi mở bằng trình duyệt để lọc câu theo lỗi và đọc cả đáp án lẫn nguồn mong đợi. [Báo cáo phương pháp và kết quả](REPORT.md)
+Sau một lần chỉnh diễn giải nữa, 5 câu lỗi của lượt 140 câu cuối được chấm lại riêng và đều đúng ý chính. Lượt gần nhất bằng Qwen3.5 4B chạy đủ 140 câu sau khi sửa tra cứu tổng đài và dẫn trang. Đúng ý chính 140/140 câu, có nhãn đúng trang 140/140 câu. Xem [kết quả từng câu](eval/history/citation-review140.jsonl). PDF ở các lượt sau được dùng lại để xác minh sửa lỗi. Tải `doi-chieu.html` rồi mở bằng trình duyệt để lọc câu theo lỗi và đọc cả đáp án lẫn nguồn mong đợi. [Báo cáo phương pháp và kết quả](REPORT.md)
 
 ## Xử lý sự cố
 
