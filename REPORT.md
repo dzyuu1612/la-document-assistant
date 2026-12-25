@@ -1,4 +1,4 @@
-# Trang · Kiểm thử Qwen3.5 4B cục bộ
+# Ghim · Kiểm thử Qwen3.5 4B cục bộ
 
 Tải [doi-chieu.html](doi-chieu.html) và mở bằng trình duyệt để lọc theo lỗi, câu hỏi và nguồn. Kết quả gốc nằm trong [eval/history](eval/history). Ghép các tệp JSONL theo khóa id.
 
@@ -79,4 +79,4 @@ Trong live-results.jsonl, page chỉ vị trí trong bộ dữ liệu. Từng tr
 
 ## Nguồn GitHub
 
-Trang dùng trực tiếp [Helmet](https://github.com/helmetjs/helmet) và [Primno DPAPI](https://github.com/primno/dpapi). Tham khảo [Underthesea](https://github.com/undertheseanlp/underthesea), [VnCoreNLP](https://github.com/vncorenlp/VnCoreNLP), [rank_bm25](https://github.com/dorianbrown/rank_bm25) và [OWASP ASVS](https://github.com/OWASP/ASVS). Truy xuất dùng mã JavaScript và từ điển tự viết. Không có tuyên bố chứng nhận ASVS.
+Ghim dùng trực tiếp [Helmet](https://github.com/helmetjs/helmet) và [Primno DPAPI](https://github.com/primno/dpapi). Tham khảo [Underthesea](https://github.com/undertheseanlp/underthesea), [VnCoreNLP](https://github.com/vncorenlp/VnCoreNLP), [rank_bm25](https://github.com/dorianbrown/rank_bm25) và [OWASP ASVS](https://github.com/OWASP/ASVS). Truy xuất dùng mã JavaScript và từ điển tự viết. Không có tuyên bố chứng nhận ASVS.
