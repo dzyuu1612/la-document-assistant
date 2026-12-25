@@ -166,7 +166,7 @@ export function app(path,{generate=chat,accessCode}={}){
    throw error
   }
  }
- if(url==='/status'&&method==='GET')return send({app:'La',locked:!!accessCode})
+ if(url==='/status'&&method==='GET')return send({app:'Trang',locked:!!accessCode})
  if(accessCode&&!authorized(req.headers.authorization,accessCode))return send({code:'locked',error:lang==='vi'?'Hãy mở khóa thư viện.':'Unlock the library.'},401)
  if(url==='/api/docs'&&method==='GET')return send(db.prepare('SELECT id,name,count FROM docs ORDER BY id DESC').all().map(row=>({...row,name:reveal(row.name)})))
  const match=url.match(/^\/api\/docs\/(\d+)(\/ask)?$/)

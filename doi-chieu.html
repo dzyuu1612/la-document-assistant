@@ -2,22 +2,150 @@
 <html lang="vi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lá • Đối chiếu câu trả lời</title>
+<meta name="color-scheme" content="light dark">
+<title>Trang · Đối chiếu câu trả lời</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#1f2328;font:15px/1.55 "Segoe UI",sans-serif;background:#f6f8fa}
-header,main{max-width:1180px;margin:auto;padding:26px 24px 0}
-h1,h2,p{margin:0}h1{font-size:28px;letter-spacing:-.7px}h2{font-size:17px;margin:6px 0}
-small,header p,#count{color:#58636e}a{color:#0969da;text-decoration:none}a:hover{text-decoration:underline}
-nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0 8px}
-select,input{font:inherit;min-width:130px;padding:7px 10px;border-radius:6px;border:1px solid #c8d1da;background:white}input{flex:1}
-article{background:white;margin:0 0 16px;border:1px solid #d1d9e0;border-radius:9px;padding:18px}
-section{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:14px 0 0;border-top:1px solid #d8dee4;padding-top:12px}
-section p{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0}
-.ok{color:#116329}.bad{color:#b42324}strong{font-size:13px}details{margin-top:10px;color:#59636e}summary{cursor:pointer}
-@media(max-width:690px){section{display:block}section div+div{margin-top:18px}header,main{padding:14px}}
+:root{
+ --bg:#F6F7F9;
+ --surface:#FFFFFF;
+ --surface-subtle:#EEF1F5;
+ --paper:#FFFFFF;
+ --ink:#0F172A;
+ --ink-muted:#475569;
+ --border:rgba(15,23,42,.09);
+ --border-strong:rgba(15,23,42,.18);
+ --accent:#0F62FE;
+ --accent-soft:rgba(15,98,254,.09);
+ --ok:#0B6B63;
+ --ok-soft:rgba(13,148,136,.11);
+ --bad:#B91C1C;
+ --bad-soft:rgba(220,38,38,.09);
+ --shadow:0 1px 2px rgba(15,23,42,.04),0 6px 18px rgba(15,23,42,.03);
+ --specular:none;
+ --font-ui:"Segoe UI Variable Text","Segoe UI Variable Display",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --font-mono:"Cascadia Mono","SFMono-Regular",Consolas,ui-monospace,monospace;
+}
+@media(prefers-color-scheme:dark){
+ :root{
+  --bg:#0A0C10;
+  --surface:#11141B;
+  --surface-subtle:#0D1016;
+  --paper:#141821;
+  --ink:#F1F5F9;
+  --ink-muted:#94A3B8;
+  --border:rgba(255,255,255,.09);
+  --border-strong:rgba(255,255,255,.18);
+  --accent:#4C8DFF;
+  --accent-soft:rgba(76,141,255,.14);
+  --ok:#34D399;
+  --ok-soft:rgba(16,185,129,.14);
+  --bad:#F87171;
+  --bad-soft:rgba(248,113,113,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.22);
+  --specular:inset 0 1px 0 rgba(255,255,255,.05);
+ }
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ color:var(--ink);
+ font:15px/1.6 var(--font-ui);
+ font-variant-numeric:tabular-nums;
+ background:var(--bg);
+ -webkit-font-smoothing:antialiased;
+}
+header,main{max-width:1180px;margin:0 auto;padding:28px 24px 0}
+header{padding-bottom:18px;border-bottom:1px solid var(--border)}
+main{padding-top:20px;padding-bottom:48px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,2.8vw,30px);font-weight:650;letter-spacing:-.03em;line-height:1.2}
+header>p{margin-top:6px;color:var(--ink-muted);font-size:14px}
+h2{font-size:17px;font-weight:600;letter-spacing:-.015em;line-height:1.4;margin:8px 0 6px}
+small{font-family:var(--font-mono);font-size:12px;color:var(--ink-muted)}
+#count{margin-top:12px;font-family:var(--font-mono);font-size:13px;font-weight:500;color:var(--ink)}
+a{color:var(--accent);font-size:12.5px;font-weight:500;text-decoration:none;margin-left:6px}
+a:hover{text-decoration:underline}
+nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 0}
+select,input{
+ font:inherit;
+ font-size:14px;
+ color:var(--ink);
+ min-width:0;
+ padding:8px 12px;
+ border-radius:8px;
+ border:1px solid var(--border-strong);
+ background:var(--surface);
+ box-shadow:var(--specular);
+ transition:border-color .15s ease,box-shadow .15s ease;
+}
+select{min-width:168px}
+input{flex:1 1 240px}
+input::placeholder{color:var(--ink-muted)}
+select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{
+ outline:2px solid var(--accent);
+ outline-offset:2px;
+}
+select:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+article{
+ background:var(--paper);
+ margin:0 0 14px;
+ border:1px solid var(--border);
+ border-radius:12px;
+ padding:20px 22px;
+ box-shadow:var(--shadow),var(--specular);
+}
+article>p{color:var(--ink-muted);font-size:14px;line-height:1.55;margin-top:4px;overflow-wrap:anywhere}
+section{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:14px;
+ margin:16px 0 0;
+ border-top:1px solid var(--border);
+ padding-top:16px;
+}
+section>div{
+ background:var(--surface-subtle);
+ border:1px solid var(--border);
+ border-radius:9px;
+ padding:14px 16px;
+ min-width:0;
+}
+section p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;font-size:14.5px;line-height:1.6}
+strong{
+ display:inline-block;
+ font-size:12px;
+ font-weight:600;
+ letter-spacing:.01em;
+ padding:2px 9px;
+ border-radius:999px;
+}
+.ok{color:var(--ok)}
+.bad{color:var(--bad)}
+strong.ok{background:var(--ok-soft)}
+strong.bad{background:var(--bad-soft)}
+section p.bad{font-size:13.5px;font-weight:500}
+details{
+ margin-top:14px;
+ padding-top:10px;
+ border-top:1px solid var(--border);
+ color:var(--ink-muted);
+ font-size:14px;
+}
+details p{margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+summary{cursor:pointer;font-size:13px;font-weight:500;color:var(--ink-muted);user-select:none}
+summary:hover{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){select,input{transition:none}}
+@media(max-width:720px){
+ header,main{padding:16px 14px 0}
+ main{padding-bottom:32px}
+ nav{gap:8px}
+ select,input{width:100%;flex:1 1 100%}
+ article{padding:16px}
+ section{grid-template-columns:1fr;gap:12px}
+}
 </style>
 <header>
-<h1>Lá / Đối chiếu câu trả lời</h1>
+<h1>Trang / Đối chiếu câu trả lời</h1>
 <p>Qwen3.5 4B · 140 câu trên 20 trang giả lập và 16 câu từ 4 PDF GitHub.</p>
 <nav><select aria-label="Bộ câu hỏi" id="set"><option value="">Tất cả tài liệu</option><option>PDF GitHub</option><option>20 trang giả lập</option></select>
 <select aria-label="Kết quả" id="result"><option value="">Tất cả kết quả</option><option>Đã sửa</option><option>Còn lỗi</option><option>Thiếu trích dẫn chuẩn</option></select>
