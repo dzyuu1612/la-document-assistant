@@ -1,5 +1,5 @@
 import {clarify,guidance} from './clarification.mjs'
-import {headers,authorized,protect,reveal,migrate,createCode,directory} from './privacy.mjs'
+import {headers,authorized,protect,reveal,migrate,createCode,directory,initMeta} from './privacy.mjs'
 import {retrieve} from './retrieval.mjs'
 export {retrieve}
 import {createServer} from 'node:http'
@@ -84,7 +84,15 @@ const assets=new Map([
  ['/client.js',['client.js','text/javascript; charset=utf-8']],
  ['/',['index.html','text/html; charset=utf-8']],
  ['/style.css',['style.css','text/css; charset=utf-8']],
- ['/sample.pdf',['sample.pdf','application/pdf']]
+ ['/sample.pdf',['sample.pdf','application/pdf']],
+ ['/fonts/be-vietnam-pro-vi-400.woff2',['fonts/be-vietnam-pro-vi-400.woff2','font/woff2']],
+ ['/fonts/be-vietnam-pro-latin-400.woff2',['fonts/be-vietnam-pro-latin-400.woff2','font/woff2']],
+ ['/fonts/be-vietnam-pro-vi-500.woff2',['fonts/be-vietnam-pro-vi-500.woff2','font/woff2']],
+ ['/fonts/be-vietnam-pro-latin-500.woff2',['fonts/be-vietnam-pro-latin-500.woff2','font/woff2']],
+ ['/fonts/be-vietnam-pro-vi-600.woff2',['fonts/be-vietnam-pro-vi-600.woff2','font/woff2']],
+ ['/fonts/be-vietnam-pro-latin-600.woff2',['fonts/be-vietnam-pro-latin-600.woff2','font/woff2']],
+ ['/fonts/ibm-plex-mono-vi-500.woff2',['fonts/ibm-plex-mono-vi-500.woff2','font/woff2']],
+ ['/fonts/ibm-plex-mono-latin-500.woff2',['fonts/ibm-plex-mono-latin-500.woff2','font/woff2']]
 ])
 function requestLanguage(language){
  return typeof language==='string' && language.toLowerCase().trim()==='en'?'en':'vi'
@@ -143,6 +151,7 @@ export function app(path,{generate=chat,accessCode}={}){
  if(path!==':memory:'&&!accessCode)throw Error('An unlock code is required for disk storage')
  const db=new DatabaseSync(path)
  db.exec('PRAGMA secure_delete=ON; CREATE TABLE IF NOT EXISTS docs(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT,pages TEXT,count INTEGER)')
+ initMeta(db)
  migrate(db)
  let active=0
  const server=createServer(async(req,res)=>{
@@ -166,7 +175,7 @@ export function app(path,{generate=chat,accessCode}={}){
    throw error
   }
  }
- if(url==='/status'&&method==='GET')return send({app:'Trang',locked:!!accessCode})
+ if(url==='/status'&&method==='GET')return send({app:'Ghim',locked:!!accessCode})
  if(accessCode&&!authorized(req.headers.authorization,accessCode))return send({code:'locked',error:lang==='vi'?'Hãy mở khóa thư viện.':'Unlock the library.'},401)
  if(url==='/api/docs'&&method==='GET')return send(db.prepare('SELECT id,name,count FROM docs ORDER BY id DESC').all().map(row=>({...row,name:reveal(row.name)})))
  const match=url.match(/^\/api\/docs\/(\d+)(\/ask)?$/)
