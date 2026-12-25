@@ -2,8 +2,9 @@ import { writeFileSync } from 'node:fs'
 import { createCanvas } from '@napi-rs/canvas'
 
 const outPath = process.argv[2]
+const pngOutPath = process.argv[3]
 if (!outPath) {
-  console.error('Usage: node make-icon.mjs <output.ico>')
+  console.error('Usage: node make-icon.mjs <output.ico> [output.png]')
   process.exit(1)
 }
 
@@ -97,3 +98,8 @@ for (let i = 0; i < sizes.length; i++) {
 
 writeFileSync(outPath, Buffer.concat([header, ...pngs]))
 console.log('Generated icon:', outPath, '(' + offset + ' bytes)')
+if (pngOutPath) {
+  const png512 = renderPng(512)
+  writeFileSync(pngOutPath, png512)
+  console.log('Generated PNG:', pngOutPath, '(' + png512.length + ' bytes)')
+}

@@ -84,6 +84,8 @@ const assets=new Map([
  ['/client.js',['client.js','text/javascript; charset=utf-8']],
  ['/',['index.html','text/html; charset=utf-8']],
  ['/style.css',['style.css','text/css; charset=utf-8']],
+ ['/favicon.svg',['icons/favicon.svg','image/svg+xml']],
+ ['/favicon.ico',['icons/Ghim.ico','image/x-icon']],
  ['/sample.pdf',['sample.pdf','application/pdf']],
  ['/fonts/be-vietnam-pro-vi-400.woff2',['fonts/be-vietnam-pro-vi-400.woff2','font/woff2']],
  ['/fonts/be-vietnam-pro-latin-400.woff2',['fonts/be-vietnam-pro-latin-400.woff2','font/woff2']],

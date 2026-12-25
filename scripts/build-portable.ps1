@@ -20,26 +20,25 @@ New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $OutDir 'runtime') | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $OutDir 'app') | Out-Null
 
-# 1. Generate Ghim.ico
-$icoPath = Join-Path $env:TEMP ('ghim-icon-' + [guid]::NewGuid().ToString('N') + '.ico')
-try {
+# 1. Ensure Ghim.ico exists (use committed icons\Ghim.ico or generate)
+$icoPath = Join-Path $repoRoot 'icons\Ghim.ico'
+if (-not (Test-Path -LiteralPath $icoPath)) {
+    New-Item -ItemType Directory -Force -Path (Join-Path $repoRoot 'icons') | Out-Null
     Push-Location $repoRoot
-    & $nodeExe (Join-Path $repoRoot 'launcher\make-icon.mjs') $icoPath
+    & $nodeExe (Join-Path $repoRoot 'launcher\make-icon.mjs') $icoPath (Join-Path $repoRoot 'icons\ghim-icon.png')
     if ($LASTEXITCODE -ne 0) { throw 'Icon generation failed' }
     Pop-Location
-
-    # 2. Compile native Ghim.exe GUI launcher
-    $exeOut = Join-Path $OutDir 'Ghim.exe'
-    & $csc /nologo /target:winexe /optimize+ /platform:x64 `
-        /win32icon:$icoPath `
-        /reference:System.Windows.Forms.dll `
-        /reference:System.Drawing.dll `
-        /out:$exeOut `
-        (Join-Path $repoRoot 'launcher\GhimLauncher.cs')
-    if ($LASTEXITCODE -ne 0) { throw 'C# compilation failed' }
-} finally {
-    if (Test-Path -LiteralPath $icoPath) { Remove-Item -Force -LiteralPath $icoPath }
 }
+
+# 2. Compile native Ghim.exe GUI launcher with Ghim.ico
+$exeOut = Join-Path $OutDir 'Ghim.exe'
+& $csc /nologo /target:winexe /optimize+ /platform:x64 `
+    /win32icon:$icoPath `
+    /reference:System.Windows.Forms.dll `
+    /reference:System.Drawing.dll `
+    /out:$exeOut `
+    (Join-Path $repoRoot 'launcher\GhimLauncher.cs')
+if ($LASTEXITCODE -ne 0) { throw 'C# compilation failed' }
 
 # 3. Bundle portable Node.js 24 x64 runtime
 Copy-Item -LiteralPath $nodeExe -Destination (Join-Path $OutDir 'runtime\node.exe') -Force
@@ -66,6 +65,7 @@ foreach ($f in $appFiles) {
     Copy-Item -LiteralPath (Join-Path $repoRoot $f) -Destination (Join-Path $appDir $f) -Force
 }
 Copy-Item -Recurse -Force -LiteralPath (Join-Path $repoRoot 'fonts') -Destination (Join-Path $appDir 'fonts')
+Copy-Item -Recurse -Force -LiteralPath (Join-Path $repoRoot 'icons') -Destination (Join-Path $appDir 'icons')
 
 # 5. Copy production node_modules (exclude devDependencies pdf-lib / @pdf-lib)
 $srcNm = Join-Path $repoRoot 'node_modules'
