@@ -30,6 +30,7 @@ uploads/
 *.jsonl.errors
 !/eval/history/*.jsonl
 coverage/
+dist/
 *.zip
 
 # Local development files
