@@ -24,7 +24,18 @@ async function fixture(t,generate=async()=> 'OK'){
  const ask=(id,question)=>request('/'+id+'/ask',{method:'POST',body:JSON.stringify({question})})
  return {url,request,upload,add,ask}
 }
-test('Library is locked by default on disk',()=>assert.throws(()=>app('unused.sqlite'),/unlock code/))
+test('Disk storage opens directly when no unlock code is configured',async t=>{
+ const {mkdtempSync,rmSync}=await import('node:fs')
+ const {join}=await import('node:path')
+ const {tmpdir}=await import('node:os')
+ const dir=mkdtempSync(join(tmpdir(),'ghim-disk-'))
+ const server=app(join(dir,'docs.sqlite')).listen(0,'127.0.0.1')
+ await once(server,'listening')
+ t.after(async ()=>{server.close();await once(server,'close');rmSync(dir,{recursive:true,force:true})})
+ const url='http://127.0.0.1:'+server.address().port
+ assert.deepEqual(await (await fetch(url+'/status')).json(),{app:'Ghim',locked:false})
+ assert.equal((await fetch(url+'/api/docs')).status,200)
+})
 test('Login required before listing local documents',async t=>{
  const {url,add,request}=await fixture(t)
  await add(sample)

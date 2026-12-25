@@ -16,9 +16,9 @@ Ghim đọc tài liệu trên máy Windows, tìm đoạn liên quan và trả l�
    Set-Location la-document-assistant
    ```
 
-3. Chạy `Chay.cmd` từ File Explorer hoặc `.\Chay.cmd` trong PowerShell. Trình chạy cài các gói từ `package-lock.json` khi máy chưa có thư viện, mở ứng dụng và hiện mã mở khóa. Dán mã tại [http://127.0.0.1:3187](http://127.0.0.1:3187).
+3. Chạy `Chay.cmd` từ File Explorer hoặc `.\Chay.cmd` trong PowerShell. Trình chạy cài các gói từ `package-lock.json` khi máy chưa có thư viện, khởi động máy chủ và mở thẳng ứng dụng tại [http://127.0.0.1:3187](http://127.0.0.1:3187) (không cần nhập mã mở khóa).
 
-Để xem log khởi động trực tiếp, chạy `npm ci` rồi `npm start`. Khi máy chủ đã sẵn sàng, chạy `node privacy.mjs` từ PowerShell thứ hai trong cùng thư mục để lấy mã. Dùng `Ctrl+C` tại cửa sổ đang chạy `npm start` để dừng máy chủ.
+Để xem log khởi động trực tiếp, chạy `npm ci` rồi `npm start`. Dùng `Ctrl+C` tại cửa sổ đang chạy `npm start` để dừng máy chủ.
 
 ## Dùng tài liệu mẫu và tệp cá nhân
 
@@ -26,7 +26,7 @@ Ghim đọc tài liệu trên máy Windows, tìm đoạn liên quan và trả l�
 2. Chọn tài liệu ở thanh bên. Với PDF mẫu, hỏi **Hạn thanh toán là ngày nào?** hoặc thử kiểu gõ **hạn ttoan khi nào z**. Kiểm tra trang 2 trong phần nguồn.
 3. Bấm **VI** hoặc **EN** để đổi giao diện và ngôn ngữ của câu trả lời tiếp theo. Nội dung nguồn vẫn giữ nguyên ngôn ngữ. Ví dụ tiếng Anh là **What is the payment deadline?**
 4. Bấm một đoạn trong danh sách nguồn để xem trang tương ứng. Khi cần tra nhiều trường, hỏi rõ tên các trường và ghi điều kiện cho phần thiếu, ví dụ **Liệt kê số hóa đơn, hạn thanh toán và tổng tiền. Ghi rõ mục nào tài liệu không có.**
-5. Dùng **Khóa** khi rời máy. Dùng **Xóa** trong tài liệu nếu muốn gỡ tài liệu đó khỏi thư viện.
+5. Dùng **Xóa** trong tài liệu nếu muốn gỡ tài liệu đó khỏi thư viện.
 
 Mỗi câu hỏi xử lý độc lập trên tài liệu đang chọn. Với DOCX, TXT và ảnh, số trang 1 chỉ khối văn bản trích xuất. Với PDF, số trang tính từ trang đầu tệp, kể cả trang bìa.
 
@@ -71,11 +71,11 @@ flowchart TD
 
 ## Dữ liệu và API nội bộ
 
-Máy chủ nghe tại `127.0.0.1:3187`. Mã mở khóa thay đổi khi máy chủ khởi động lại. Trình duyệt giữ mã và lịch sử hỏi đáp trong bộ nhớ tab. Tải lại, bấm **Khóa** hoặc để tab không hoạt động 15 phút sẽ đóng phiên trên tab. Lựa chọn VI hoặc EN được lưu trên trình duyệt.
+Máy chủ nghe tại `127.0.0.1:3187` và mở trực tiếp vào thư viện (không yêu cầu mã mở khóa phiên theo mặc định). Lịch sử hỏi đáp chỉ nằm trong bộ nhớ tab trình duyệt. Lựa chọn VI hoặc EN được lưu trên trình duyệt.
 
-SQLite lưu tại `%LOCALAPPDATA%\DocViet\docs.sqlite`. Tên tài liệu và văn bản trích xuất được mã hóa bằng Windows DPAPI theo tài khoản hiện tại. Tệp `access.bin` trong cùng thư mục bảo vệ mã mở khóa bằng DPAPI. Tệp gốc và lịch sử hỏi đáp không được lưu vào SQLite. ID, số trang và kích thước dữ liệu vẫn là metadata. Giữ bản gốc nếu cần chuyển sang tài khoản Windows khác. Thiết kế hướng đến thư viện cá nhân trên một máy, dùng cổng loopback mặc định.
+SQLite lưu tại `%LOCALAPPDATA%\DocViet\docs.sqlite`. Tên tài liệu và văn bản trích xuất được mã hóa bằng Windows DPAPI theo tài khoản hiện tại. Tệp gốc và lịch sử hỏi đáp không được lưu vào SQLite. ID, số trang và kích thước dữ liệu vẫn là metadata. Giữ bản gốc nếu cần chuyển sang tài khoản Windows khác. Thiết kế hướng đến thư viện cá nhân trên một máy, dùng cổng loopback mặc định.
 
-Các API tài liệu yêu cầu header `Authorization: Bearer <mã mở khóa>`. Dùng `X-Language: vi` hoặc `X-Language: en` để chọn ngôn ngữ thông báo. Endpoint hỏi đáp cũng nhận `lang` trong JSON. Giữ nguyên địa chỉ `127.0.0.1`, vì máy chủ kiểm tra header Host và Origin.
+Dùng `X-Language: vi` hoặc `X-Language: en` để chọn ngôn ngữ thông báo (nếu bật chế độ khóa tùy chọn bằng `accessCode`, API yêu cầu thêm header `Authorization: Bearer <mã>`). Endpoint hỏi đáp cũng nhận `lang` trong JSON. Giữ nguyên địa chỉ `127.0.0.1`, vì máy chủ kiểm tra header Host và Origin.
 
 | Method và đường dẫn | Dữ liệu gửi | Kết quả chính |
 | --- | --- | --- |
@@ -136,7 +136,7 @@ Sau một lần chỉnh diễn giải nữa, 5 câu lỗi của lượt 140 câu
 ## English quick start
 
 1. Install Git, Node.js 24 x64, and Ollama on Windows. Run `ollama pull qwen3.5:4b` to download the model.
-2. Clone this repository and run `Chay.cmd`. Open [http://127.0.0.1:3187](http://127.0.0.1:3187), select **EN**, and paste the unlock code from the terminal.
+2. Clone this repository and run `Chay.cmd`. Open [http://127.0.0.1:3187](http://127.0.0.1:3187) and select **EN** (no unlock code is required by default).
 3. Try the sample PDF or upload a PDF, DOCX, UTF-8 TXT, PNG, or JPEG. Ask **What is the payment deadline?** and open the page cited in the answer.
 4. Run `npm ci` and `npm test` for automated checks. Run `npm run real140 -- answers-140.jsonl` or `npm run realpdf -- answers-pdf.jsonl` for local-model evaluation.
 

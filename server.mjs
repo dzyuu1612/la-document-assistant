@@ -148,7 +148,6 @@ export async function ask(pages,question,lang,generate=chat){
  }
 }
 export function app(path,{generate=chat,accessCode}={}){
- if(path!==':memory:'&&!accessCode)throw Error('An unlock code is required for disk storage')
  const db=new DatabaseSync(path)
  db.exec('PRAGMA secure_delete=ON; CREATE TABLE IF NOT EXISTS docs(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT,pages TEXT,count INTEGER)')
  initMeta(db)
@@ -224,6 +223,5 @@ export function app(path,{generate=chat,accessCode}={}){
 }
 if(import.meta.main){
  mkdirSync(directory,{recursive:true})
- const accessCode=randomUUID()
- app(join(directory,'docs.sqlite'),{accessCode}).listen(3187,'127.0.0.1',()=>{createCode(accessCode);console.log('http://127.0.0.1:3187 - Run Chay.cmd for the unlock code')})
+ app(join(directory,'docs.sqlite')).listen(3187,'127.0.0.1',()=>{console.log('http://127.0.0.1:3187')})
 }
