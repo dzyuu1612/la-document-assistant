@@ -1,6 +1,6 @@
-# Lá · Trợ lý tài liệu Việt–Anh
+# Trang · Trợ lý tài liệu Việt–Anh
 
-Lá đọc tài liệu trên máy Windows, tìm đoạn liên quan và trả lời kèm số trang để bạn đối chiếu. Dùng Lá để tra mã hồ sơ, hỏi điều khoản, tìm hạn thanh toán hoặc đọc số liệu trong PDF. Ứng dụng chạy mô hình Qwen3.5 4B cục bộ và dùng SQLite cho thư viện cá nhân.
+Trang đọc tài liệu trên máy Windows, tìm đoạn liên quan và trả lời kèm số trang để bạn đối chiếu. Dùng Trang để tra mã hồ sơ, hỏi điều khoản, tìm hạn thanh toán hoặc đọc số liệu trong PDF. Ứng dụng chạy mô hình Qwen3.5 4B cục bộ và dùng SQLite cho thư viện cá nhân.
 
 [Tài liệu luồng xử lý (Word)](docs/Luong-xu-ly-La.docx) · [Báo cáo kiểm thử](REPORT.md) · [Đối chiếu 156 câu trả lời](doi-chieu.html) · [English quick start](#english-quick-start)
 
@@ -53,9 +53,9 @@ flowchart TD
     F --> U
 ```
 
-- **Nhập.** PDF.js lấy lớp chữ theo từng trang. Trang scan được kết xuất ảnh cho OCR. Với trang có chữ, Lá có thể OCR thêm vùng ảnh lớn đủ điều kiện để đọc bảng nhúng. Một số số hiệu viết tay được đọc lại từ vùng đầu trang và đánh dấu khi cần đối chiếu.
-- **Truy xuất.** Lá chia văn bản theo trang thành đoạn tối đa khoảng 1.150 ký tự, chồng 150 ký tự. Trang ngắn có bảng phân cột được giữ liền khối. Thuật toán cân nhắc mã, điều khoản, ngày, số điện thoại, từ đồng nghĩa Việt–Anh, kiểu gõ thiếu dấu và viết tắt khi xếp hạng.
-- **Trả lời.** Lá gửi câu hỏi và tối đa 5 đoạn nguồn từ tài liệu đang mở đến mô hình ở máy này. API trả nội dung, model và danh sách nguồn. Số trang trong nhãn `[trang N]` hoặc `[page N]` phải thuộc tập nguồn đã gửi. Khi nguồn trải nhiều trang và câu trả lời chưa dẫn trang được xếp đầu, Lá cho model đọc riêng trang đó và kiểm tra xem nó có đủ thông tin để trả lời hay không. Khi đủ căn cứ, Lá có thể bổ sung nhãn của trang vừa đọc. Nếu chưa có câu trả lời có dẫn trang, các đoạn đã tìm vẫn hiện để bạn đọc.
+- **Nhập.** PDF.js lấy lớp chữ theo từng trang. Trang scan được kết xuất ảnh cho OCR. Với trang có chữ, Trang có thể OCR thêm vùng ảnh lớn đủ điều kiện để đọc bảng nhúng. Một số số hiệu viết tay được đọc lại từ vùng đầu trang và đánh dấu khi cần đối chiếu.
+- **Truy xuất.** Trang chia văn bản theo trang thành đoạn tối đa khoảng 1.150 ký tự, chồng 150 ký tự. Trang ngắn có bảng phân cột được giữ liền khối. Thuật toán cân nhắc mã, điều khoản, ngày, số điện thoại, từ đồng nghĩa Việt–Anh, kiểu gõ thiếu dấu và viết tắt khi xếp hạng.
+- **Trả lời.** Trang gửi câu hỏi và tối đa 5 đoạn nguồn từ tài liệu đang mở đến mô hình ở máy này. API trả nội dung, model và danh sách nguồn. Số trang trong nhãn `[trang N]` hoặc `[page N]` phải thuộc tập nguồn đã gửi. Khi nguồn trải nhiều trang và câu trả lời chưa dẫn trang được xếp đầu, Trang cho model đọc riêng trang đó và kiểm tra xem nó có đủ thông tin để trả lời hay không. Khi đủ căn cứ, Trang có thể bổ sung nhãn của trang vừa đọc. Nếu chưa có câu trả lời có dẫn trang, các đoạn đã tìm vẫn hiện để bạn đọc.
 - **Giới hạn mỗi lần nhập.** Tối đa 15 MiB, 200 trang PDF, 20 trang cần OCR và 2 triệu ký tự đã trích xuất. PDF có mật khẩu cần được mở khóa ở nguồn trước khi nhập. Chất lượng nhận dạng phụ thuộc vào độ rõ và bố cục. Khi số liệu, ngày tháng hoặc chữ trên con dấu quan trọng, hãy mở tệp gốc để kiểm tra.
 
 ### Bố cục mã nguồn
@@ -119,19 +119,19 @@ Sau một lần chỉnh diễn giải nữa, 5 câu lỗi của lượt 140 câu
 | Hiện tượng | Cách kiểm tra |
 | --- | --- |
 | Không chạy được `node`, `npm` hoặc `ollama` | Mở PowerShell mới, kiểm tra `node --version` và `ollama --version`. Cài Node.js 24 x64 cho gói native trên Windows. |
-| `Chay.cmd` báo `Server not ready` | Đợi vài giây và chạy lại. Dùng `npm start` để xem log, và kiểm tra xem cổng 3187 đang do bản Lá khác sử dụng hay không. |
+| `Chay.cmd` báo `Server not ready` | Đợi vài giây và chạy lại. Dùng `npm start` để xem log, và kiểm tra xem cổng 3187 đang do bản Trang khác sử dụng hay không. |
 | Mã mở khóa không còn hợp lệ | Mở lại `Chay.cmd` để lấy mã của phiên server hiện tại. Sử dụng cùng tài khoản Windows đã khởi động ứng dụng. |
 | Có đoạn nguồn nhưng model chưa trả lời | Kiểm tra `ollama list` có `qwen3.5:4b`. Chờ model tải lần đầu. Đảm bảo bản cài có `node_modules/@cherrystudio/llama-server-win32-x64/llama-server.exe`. |
-| Dùng thư mục model khác | Đặt `$env:OLLAMA_MODELS` tới thư mục có `manifests` và `blobs` trước khi chạy `npm start`. Mặc định Lá đọc thư mục `.ollama/models` trong hồ sơ người dùng. Model mặc định đọc cả trọng số và projector từ manifest. |
+| Dùng thư mục model khác | Đặt `$env:OLLAMA_MODELS` tới thư mục có `manifests` và `blobs` trước khi chạy `npm start`. Mặc định Trang đọc thư mục `.ollama/models` trong hồ sơ người dùng. Model mặc định đọc cả trọng số và projector từ manifest. |
 | OCR thiếu trang, bảng hoặc số liệu | Thử ảnh rõ hơn hoặc chia PDF theo giới hạn. Tải lại tài liệu đã nhập bằng bản cũ để chạy bộ trích xuất hiện tại. |
 
 ## Thư viện và nguồn PDF trên GitHub
 
 - Đọc lớp chữ PDF, giải mã và kết xuất trang với canvas. [PDF.js](https://github.com/mozilla/pdf.js) · [@napi-rs/canvas](https://github.com/Brooooooklyn/canvas)
 - Đọc chữ trong DOCX. [Mammoth.js](https://github.com/mwilliamson/mammoth.js)
-- Tải Qwen3.5 4B bằng Ollama và chạy suy luận bằng `llama-server` trong gói Windows x64 của Cherry Studio. Ollama được dùng để cung cấp các tệp model, còn Lá gọi `llama-server` trên cổng `13187`. [Ollama](https://github.com/ollama/ollama) · [Qwen3.5 4B](https://ollama.com/library/qwen3.5:4b) · [llama.cpp](https://github.com/ggml-org/llama.cpp) · [Gói Windows](https://www.npmjs.com/package/@cherrystudio/llama-server-win32-x64)
+- Tải Qwen3.5 4B bằng Ollama và chạy suy luận bằng `llama-server` trong gói Windows x64 của Cherry Studio. Ollama được dùng để cung cấp các tệp model, còn Trang gọi `llama-server` trên cổng `13187`. [Ollama](https://github.com/ollama/ollama) · [Qwen3.5 4B](https://ollama.com/library/qwen3.5:4b) · [llama.cpp](https://github.com/ggml-org/llama.cpp) · [Gói Windows](https://www.npmjs.com/package/@cherrystudio/llama-server-win32-x64)
 - Bảo vệ dữ liệu lưu trên Windows và đặt header HTTP. [@primno/dpapi](https://github.com/primno/dpapi) · [Helmet](https://github.com/helmetjs/helmet)
-- Bộ kiểm thử công khai lấy quyết định tiếng Việt dạng scan, báo cáo bán lẻ có bảng nhúng, bảng số liệu tiếng Anh và tài liệu tiếng Anh scan nghiêng. Bốn repo dưới đây cung cấp tệp kiểm thử. Lá tải bản ghim theo commit khi chạy `realpdf`. [nom-vn](https://github.com/nrl-ai/nom-vn) · [Retail-Sales-Performance](https://github.com/Pkiitti/Retail-Sales-Performance) · [Camelot](https://github.com/camelot-dev/camelot) · [OCRmyPDF](https://github.com/ocrmypdf/OCRmyPDF)
+- Bộ kiểm thử công khai lấy quyết định tiếng Việt dạng scan, báo cáo bán lẻ có bảng nhúng, bảng số liệu tiếng Anh và tài liệu tiếng Anh scan nghiêng. Bốn repo dưới đây cung cấp tệp kiểm thử. Trang tải bản ghim theo commit khi chạy `realpdf`. [nom-vn](https://github.com/nrl-ai/nom-vn) · [Retail-Sales-Performance](https://github.com/Pkiitti/Retail-Sales-Performance) · [Camelot](https://github.com/camelot-dev/camelot) · [OCRmyPDF](https://github.com/ocrmypdf/OCRmyPDF)
 
 ## English quick start
 
@@ -140,4 +140,4 @@ Sau một lần chỉnh diễn giải nữa, 5 câu lỗi của lượt 140 câu
 3. Try the sample PDF or upload a PDF, DOCX, UTF-8 TXT, PNG, or JPEG. Ask **What is the payment deadline?** and open the page cited in the answer.
 4. Run `npm ci` and `npm test` for automated checks. Run `npm run real140 -- answers-140.jsonl` or `npm run realpdf -- answers-pdf.jsonl` for local-model evaluation.
 
-Lá sends the question and source passages to a model running on your computer. SQLite stores extracted document text protected by Windows DPAPI. For detailed setup, source code paths, upload limits, API calls, and evaluation results, see the Vietnamese sections above and the [Word workflow](docs/Luong-xu-ly-La.docx).
+Trang sends the question and source passages to a model running on your computer. SQLite stores extracted document text protected by Windows DPAPI. For detailed setup, source code paths, upload limits, API calls, and evaluation results, see the Vietnamese sections above and the [Word workflow](docs/Luong-xu-ly-La.docx).
