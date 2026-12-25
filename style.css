@@ -113,7 +113,6 @@
 
   /* Muted editorial spot accents */
   --pastel-sage-bg: #EDF3EC;
-  --pastel-sage-ink: #2E5A32;
   --pastel-blue-bg: #E6F0F7;
   --pastel-blue-hover: #D6E7F3;
   --pastel-blue-ink: #1C547C;
@@ -271,19 +270,6 @@ small {
   align-items: center;
   gap: 14px;
   flex: none;
-}
-
-.local {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--ink-muted);
-  white-space: nowrap;
-}
-
-.local svg {
-  color: var(--pastel-sage-ink);
 }
 
 .language-switch {
@@ -1329,10 +1315,6 @@ h2 {
   }
 
   .brand-description {
-    display: none;
-  }
-
-  .local span {
     display: none;
   }
 
