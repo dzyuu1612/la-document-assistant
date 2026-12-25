@@ -13,7 +13,7 @@ function renderPng(size) {
   const ctx = canvas.getContext('2d')
   const s = size / 64
 
-  // Warm rounded tile background
+  // Warm charcoal rounded tile background
   const r = 14 * s
   ctx.fillStyle = '#1E1D1A'
   ctx.beginPath()
@@ -25,22 +25,21 @@ function renderPng(size) {
   ctx.closePath()
   ctx.fill()
 
-  // Crisp page outline + paperclip stroke in warm ivory
+  // Crisp ivory document sheet
   ctx.strokeStyle = '#F6F5F1'
   ctx.lineWidth = Math.max(1.4, 3.6 * s)
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
 
-  // Page contour
   ctx.beginPath()
-  ctx.moveTo(21 * s, 35 * s)
-  ctx.lineTo(21 * s, 15 * s)
-  ctx.arcTo(21 * s, 12 * s, 24 * s, 12 * s, 3 * s)
+  ctx.moveTo(20 * s, 32 * s)
+  ctx.lineTo(20 * s, 15 * s)
+  ctx.arcTo(20 * s, 12 * s, 23 * s, 12 * s, 3 * s)
   ctx.lineTo(39 * s, 12 * s)
   ctx.lineTo(50 * s, 23 * s)
   ctx.lineTo(50 * s, 49 * s)
   ctx.arcTo(50 * s, 52 * s, 47 * s, 52 * s, 3 * s)
-  ctx.lineTo(33 * s, 52 * s)
+  ctx.lineTo(34 * s, 52 * s)
   ctx.stroke()
 
   // Folded corner
@@ -50,36 +49,43 @@ function renderPng(size) {
   ctx.lineTo(50 * s, 23 * s)
   ctx.stroke()
 
-  // Two reading lines
+  // Two clean text lines
   ctx.beginPath()
-  ctx.moveTo(29 * s, 30 * s)
-  ctx.lineTo(42 * s, 30 * s)
-  ctx.moveTo(29 * s, 37 * s)
-  ctx.lineTo(42 * s, 37 * s)
+  ctx.moveTo(28 * s, 29 * s)
+  ctx.lineTo(42 * s, 29 * s)
+  ctx.moveTo(28 * s, 36.5 * s)
+  ctx.lineTo(42 * s, 36.5 * s)
   ctx.stroke()
 
-  // Paperclip accent in soft pastel blue
+  // Mathematically exact 45-degree rotated paperclip at bottom-left
+  ctx.save()
+  ctx.translate(22 * s, 43 * s)
+  ctx.rotate(Math.PI / 4)
   ctx.strokeStyle = '#9BC5E3'
-  ctx.lineWidth = Math.max(1.4, 3.4 * s)
+  ctx.lineWidth = Math.max(1.4, 3.3 * s)
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
   ctx.beginPath()
-  ctx.moveTo(25 * s, 33 * s)
-  ctx.lineTo(14.5 * s, 43.5 * s)
-  ctx.arc(18.5 * s, 47.5 * s, 5.6 * s, Math.PI * 0.75, Math.PI * 1.75, true)
-  ctx.lineTo(33 * s, 40 * s)
+  ctx.moveTo(-5.2 * s, -7.5 * s)
+  ctx.lineTo(-5.2 * s, 7.5 * s)
+  ctx.arc(0, 7.5 * s, 5.2 * s, Math.PI, 0, true)
+  ctx.lineTo(5.2 * s, -6.5 * s)
+  ctx.arc(2.4 * s, -6.5 * s, 2.8 * s, 0, Math.PI, true)
+  ctx.lineTo(-0.4 * s, 5.5 * s)
   ctx.stroke()
+  ctx.restore()
 
   return canvas.toBuffer('image/png')
 }
 
-// Build standard Windows ICO containing PNG frames (16, 32, 48, 256)
 const sizes = [16, 32, 48, 256]
 const pngs = sizes.map(renderPng)
 const headerSize = 6 + sizes.length * 16
 let offset = headerSize
 
 const header = Buffer.alloc(headerSize)
-header.writeUInt16LE(0, 0) // reserved
-header.writeUInt16LE(1, 2) // type = ICO
+header.writeUInt16LE(0, 0)
+header.writeUInt16LE(1, 2)
 header.writeUInt16LE(sizes.length, 4)
 
 for (let i = 0; i < sizes.length; i++) {
