@@ -2,7 +2,7 @@ const copy = {
   vi: {
     skipToMain: 'Chuyển đến nội dung chính',
     unlock: 'Mở khóa thư viện',
-    unlockHelp: 'Chạy Chay.cmd trong thư mục Trang và dán mã từ cửa sổ lệnh. Mã thay đổi khi máy chủ khởi động lại.',
+    unlockHelp: 'Chạy Chay.cmd trong thư mục Ghim và dán mã từ cửa sổ lệnh. Mã thay đổi khi máy chủ khởi động lại.',
     code: 'Mã mở khóa',
     showCode: 'Hiện mã mở khóa',
     hideCode: 'Ẩn mã mở khóa',
@@ -32,7 +32,7 @@ const copy = {
     pageCounter: (page, count) => 'Trang ' + page + ' / ' + count,
     count: n => n + ' trang',
     assistant: 'Hỏi đáp',
-    question: 'Hỏi về tài liệu này…',
+    question: 'Đặt câu hỏi về tài liệu…',
     send: 'Gửi',
     chatHint: 'Hỏi để tìm tên, ngày tháng, số liệu hoặc tóm tắt nội dung.',
     starters: [
@@ -60,7 +60,7 @@ const copy = {
   en: {
     skipToMain: 'Skip to main content',
     unlock: 'Unlock library',
-    unlockHelp: 'Run Chay.cmd in the Trang folder and paste the code from the terminal. It changes when the server restarts.',
+    unlockHelp: 'Run Chay.cmd in the Ghim folder and paste the code from the terminal. It changes when the server restarts.',
     code: 'Unlock code',
     showCode: 'Show unlock code',
     hideCode: 'Hide unlock code',
@@ -124,7 +124,7 @@ const base = '/api/docs'
 let authorization = ''
 let language = 'vi'
 try {
-  const savedLang = localStorage.getItem('trang.language') ?? localStorage.getItem('la.language')
+  const savedLang = localStorage.getItem('ghim.language') ?? localStorage.getItem('trang.language') ?? localStorage.getItem('la.language')
   if (savedLang === 'en') language = 'en'
 } catch {}
 
@@ -160,7 +160,7 @@ function updatePasswordToggle() {
 
 function localize() {
   document.documentElement.lang = language
-  document.title = 'Trang · ' + t('subtitle')
+  document.title = 'Ghim · ' + t('subtitle')
   element('vi').setAttribute('aria-pressed', String(language === 'vi'))
   element('en').setAttribute('aria-pressed', String(language === 'en'))
   const attributes = {label: 'aria-label', title: 'title', placeholder: 'placeholder'}
@@ -186,7 +186,7 @@ function resizeQuestion() {
   if (!field) return
   const value = field.value
   if (!value) {
-    field.rows = 1
+    field.rows = 2
     return
   }
   const approxCols = Math.max(24, Math.floor((field.clientWidth || 280) / 8.2))
@@ -194,7 +194,7 @@ function resizeQuestion() {
   for (const line of value.split('\n')) {
     rows += Math.max(1, Math.ceil((line.length || 1) / approxCols))
   }
-  field.rows = Math.min(5, Math.max(1, rows))
+  field.rows = Math.min(5, Math.max(2, rows))
 }
 
 function updateSearchAffordance() {
@@ -450,7 +450,7 @@ async function upload(file) {
 function switchLanguage(next) {
   if (language === next) return
   language = next
-  try { localStorage.setItem('trang.language', language) } catch {}
+  try { localStorage.setItem('ghim.language', language) } catch {}
   localize()
   renderLibrary()
   if (selected) {
