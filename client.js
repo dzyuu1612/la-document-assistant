@@ -1,5 +1,3 @@
-const SVG_NS = 'http://www.w3.org/2000/svg'
-
 const copy = {
   vi: {
     skipToMain: 'Chuyển đến nội dung chính',
@@ -14,8 +12,6 @@ const copy = {
     subtitle: 'Trợ lý tài liệu',
     local: 'Chạy trên máy',
     language: 'Ngôn ngữ',
-    themeToDark: 'Chuyển sang giao diện tối',
-    themeToLight: 'Chuyển sang giao diện sáng',
     library: 'Thư viện',
     add: 'Thêm tệp',
     search: 'Tìm tài liệu',
@@ -25,7 +21,6 @@ const copy = {
     emptyTitle: 'Đọc và hỏi về tài liệu',
     emptyDescription: 'Thả tệp vào đây để đọc từng trang và tìm câu trả lời kèm nguồn.',
     formats: 'PDF, DOCX, TXT, PNG, JPG · Tối đa 15 MB',
-    maxSize: 'Tối đa 15 MB',
     dropTitle: 'Thả tệp để thêm vào thư viện',
     emptyLibrary: 'Chưa có tài liệu',
     noMatches: 'Không tìm thấy tài liệu phù hợp.',
@@ -39,7 +34,6 @@ const copy = {
     assistant: 'Hỏi đáp',
     question: 'Hỏi về tài liệu này…',
     send: 'Gửi',
-    composerHint: 'Enter để gửi · Shift+Enter xuống dòng',
     chatHint: 'Hỏi để tìm tên, ngày tháng, số liệu hoặc tóm tắt nội dung.',
     starters: [
       'Tóm tắt nội dung chính',
@@ -76,8 +70,6 @@ const copy = {
     subtitle: 'Document assistant',
     local: 'Runs locally',
     language: 'Language',
-    themeToDark: 'Switch to dark theme',
-    themeToLight: 'Switch to light theme',
     library: 'Library',
     add: 'Add file',
     search: 'Find a document',
@@ -87,7 +79,6 @@ const copy = {
     emptyTitle: 'Read and ask about a document',
     emptyDescription: 'Drop a file here to read it page by page and ask questions with sources.',
     formats: 'PDF, DOCX, TXT, PNG, JPG · Up to 15 MB',
-    maxSize: 'Up to 15 MB',
     dropTitle: 'Drop a file to add to the library',
     emptyLibrary: 'No documents yet',
     noMatches: 'No matching documents.',
@@ -101,7 +92,6 @@ const copy = {
     assistant: 'Ask',
     question: 'Ask about this document…',
     send: 'Send',
-    composerHint: 'Enter to send · Shift+Enter for newline',
     chatHint: 'Ask for a name, date, figure, or a summary.',
     starters: [
       'Summarize the main points',
@@ -138,23 +128,6 @@ try {
   if (savedLang === 'en') language = 'en'
 } catch {}
 
-let theme = 'light'
-let hasStoredTheme = false
-const colorSchemeQuery = typeof window.matchMedia === 'function'
-  ? window.matchMedia('(prefers-color-scheme: dark)')
-  : null
-try {
-  const savedTheme = localStorage.getItem('trang.theme')
-  if (savedTheme === 'light' || savedTheme === 'dark') {
-    theme = savedTheme
-    hasStoredTheme = true
-  } else if (colorSchemeQuery?.matches) {
-    theme = 'dark'
-  }
-} catch {
-  if (colorSchemeQuery?.matches) theme = 'dark'
-}
-
 let documents = []
 let selected = null
 let currentPage = 1
@@ -172,46 +145,6 @@ function append(parent, type, text, className = '') {
   if (text !== '') node.textContent = text
   parent.append(node)
   return node
-}
-
-function createIcon(symbolId, size = 14) {
-  const svg = document.createElementNS(SVG_NS, 'svg')
-  svg.setAttribute('width', String(size))
-  svg.setAttribute('height', String(size))
-  svg.setAttribute('aria-hidden', 'true')
-  const use = document.createElementNS(SVG_NS, 'use')
-  use.setAttribute('href', '#' + symbolId)
-  svg.append(use)
-  return svg
-}
-
-function fileBadgeMeta(filename) {
-  const match = String(filename || '').match(/\.([a-z0-9]+)$/i)
-  const raw = match ? match[1].toLowerCase() : ''
-  if (raw === 'pdf') return {ext: 'pdf', label: 'PDF'}
-  if (raw === 'docx') return {ext: 'docx', label: 'DOCX'}
-  if (raw === 'txt') return {ext: 'txt', label: 'TXT'}
-  if (raw === 'png' || raw === 'jpg' || raw === 'jpeg') return {ext: 'img', label: 'IMG'}
-  return {ext: 'doc', label: 'DOC'}
-}
-
-function applyTheme(nextTheme, persist = false) {
-  theme = nextTheme === 'dark' ? 'dark' : 'light'
-  document.documentElement.dataset.theme = theme
-  if (persist) {
-    hasStoredTheme = true
-    try { localStorage.setItem('trang.theme', theme) } catch {}
-  }
-  updateThemeButton()
-}
-
-function updateThemeButton() {
-  const button = element('theme-toggle')
-  if (!button) return
-  const label = t(theme === 'dark' ? 'themeToLight' : 'themeToDark')
-  button.setAttribute('aria-pressed', String(theme === 'dark'))
-  button.setAttribute('aria-label', label)
-  button.setAttribute('title', label)
 }
 
 function updatePasswordToggle() {
@@ -245,7 +178,6 @@ function localize() {
       item.textContent = t(copyKey)
     }
   }
-  updateThemeButton()
   updatePasswordToggle()
 }
 
@@ -268,10 +200,7 @@ function resizeQuestion() {
 function updateSearchAffordance() {
   const search = element('search')
   const clear = element('search-clear')
-  const wrapper = search.closest('.search-field')
-  const hasValue = Boolean(search.value)
-  clear.hidden = !hasValue
-  wrapper.classList.toggle('has-value', hasValue)
+  clear.hidden = !search.value
 }
 
 function updateControls() {
@@ -339,8 +268,6 @@ function normalize(text) {
 function renderLibrary() {
   const list = element('docs')
   list.replaceChildren()
-  const countBadge = element('doc-count')
-  if (countBadge) countBadge.textContent = String(documents.length)
   const query = normalize(element('search').value.trim())
   const matches = documents.filter(item => normalize(item.name).includes(query))
   for (const item of matches) {
@@ -352,15 +279,9 @@ function renderLibrary() {
     if (isActive) button.setAttribute('aria-current', 'true')
     button.classList.toggle('active', isActive)
 
-    const meta = fileBadgeMeta(item.name)
-    const badge = append(button, 'span', meta.label, 'type-badge')
-    badge.dataset.ext = meta.ext
-    badge.setAttribute('aria-hidden', 'true')
-
-    const textCol = append(button, 'span', '', 'doc-meta')
-    const name = append(textCol, 'span', item.name, 'doc-name')
+    const name = append(button, 'span', item.name, 'doc-name')
     name.title = item.name
-    append(textCol, 'small', t('count')(item.count), 'doc-pages')
+    append(button, 'small', t('count')(item.count), 'doc-pages')
 
     button.addEventListener('click', () => {
       if (selected?.id !== item.id) {
@@ -443,10 +364,8 @@ function renderChat() {
     append(emptyWrap, 'p', t('chatHint'), 'chat-hint')
     const chips = append(emptyWrap, 'div', '', 'starter-chips')
     for (const promptText of t('starters')) {
-      const chip = append(chips, 'button', '', 'starter-chip')
+      const chip = append(chips, 'button', promptText, 'starter-chip')
       chip.type = 'button'
-      append(chip, 'span', promptText)
-      chip.append(createIcon('i-arrow-ur', 14))
       chip.addEventListener('click', () => {
         if (pending || !selected) return
         const field = element('question')
@@ -465,11 +384,6 @@ function renderChat() {
     const answer = append(turnNode, 'p', '', 'message answer')
     answer.lang = turn.language
     appendAnswerWithCitations(answer, turn.answer, selected.pages.length)
-
-    if (turn.model) {
-      const modelRow = append(turnNode, 'div', '', 'model-row')
-      append(modelRow, 'small', turn.model, 'model-pill')
-    }
 
     const sources = turn.sources.filter(
       source => Number.isInteger(source.page) && source.page >= 1 && source.page <= selected.pages.length
@@ -495,9 +409,7 @@ function renderChat() {
     append(pendingTurn, 'p', pendingQuestion.text, 'message question')
     const card = append(pendingTurn, 'div', '', 'thinking-card')
     card.setAttribute('aria-live', 'polite')
-    const label = append(card, 'div', '', 'thinking-label')
-    append(label, 'span', '', 'thinking-dot')
-    append(label, 'span', t('asking'))
+    append(card, 'div', t('asking'), 'thinking-label')
     append(card, 'div', '', 'skeleton-line w-full')
     append(card, 'div', '', 'skeleton-line w-82')
     append(card, 'div', '', 'skeleton-line w-58')
@@ -508,24 +420,13 @@ function showDocument(data) {
   selected = data
   element('document').hidden = !data
   element('empty').hidden = Boolean(data)
-  const typeBadge = element('doc-type-badge')
-  const pagesBadge = element('doc-pages-badge')
   if (data) {
     element('title').textContent = data.name
     element('title').title = data.name
-    const meta = fileBadgeMeta(data.name)
-    typeBadge.textContent = meta.label
-    typeBadge.dataset.ext = meta.ext
-    typeBadge.hidden = false
-    pagesBadge.textContent = t('count')(data.pages.length)
-    pagesBadge.hidden = false
     element('question').value = drafts.get(data.id) || ''
     resizeQuestion()
     renderChat()
     showPage(1, {resetScroll: true, animate: false})
-  } else {
-    typeBadge.hidden = true
-    pagesBadge.hidden = true
   }
   renderLibrary()
 }
@@ -553,7 +454,6 @@ function switchLanguage(next) {
   localize()
   renderLibrary()
   if (selected) {
-    element('doc-pages-badge').textContent = t('count')(selected.pages.length)
     showPage(currentPage, {resetScroll: false, animate: false})
     const scrollTop = element('chat').scrollTop
     renderChat()
@@ -565,17 +465,6 @@ function switchLanguage(next) {
 
 element('vi').addEventListener('click', () => switchLanguage('vi'))
 element('en').addEventListener('click', () => switchLanguage('en'))
-element('theme-toggle').addEventListener('click', () => {
-  applyTheme(theme === 'dark' ? 'light' : 'dark', true)
-})
-if (colorSchemeQuery) {
-  const onSchemeChange = event => {
-    if (!hasStoredTheme) applyTheme(event.matches ? 'dark' : 'light', false)
-  }
-  if (typeof colorSchemeQuery.addEventListener === 'function') {
-    colorSchemeQuery.addEventListener('change', onSchemeChange)
-  }
-}
 
 element('toggle-pass').addEventListener('click', () => {
   const pass = element('pass')
@@ -800,12 +689,14 @@ document.addEventListener('keydown', event => {
   }
 })
 
-const unlockForm = element('unlock')
-unlockForm.addEventListener('animationend', () => {
-  unlockForm.classList.remove('shake')
-})
+function triggerGateShake() {
+  const card = element('unlock')
+  if (!card) return
+  card.classList.remove('shake')
+  void card.offsetWidth
+  card.classList.add('shake')
+}
 
-applyTheme(theme, false)
 localize()
 renderLibrary()
 
@@ -818,27 +709,21 @@ async function openLibrary() {
     scheduleLock()
   } else {
     element('gate').hidden = false
-    if (authorization || error?.key !== 'badCode') {
+    const attempted = Boolean(authorization)
+    if (attempted || error?.key !== 'badCode') {
       element('notice').textContent = element('status').textContent
-      unlockForm.classList.remove('shake')
-      void unlockForm.offsetWidth
-      unlockForm.classList.add('shake')
+      if (attempted) triggerGateShake()
     }
     authorization = ''
-    element('pass').focus()
   }
 }
 
 element('lock').addEventListener('click', () => location.reload())
-unlockForm.addEventListener('submit', async event => {
+element('unlock').addEventListener('submit', async event => {
   event.preventDefault()
   if (pending) return
   authorization = element('pass').value.trim()
   element('pass').value = ''
-  if (element('pass').type === 'text') {
-    element('pass').type = 'password'
-    updatePasswordToggle()
-  }
   await openLibrary()
 })
 addEventListener('pageshow', event => {
@@ -846,13 +731,12 @@ addEventListener('pageshow', event => {
 })
 openLibrary()
 
-// Credentials live only in this page. A fresh page starts locked.
 let idleTimer
 function scheduleLock() {
   clearTimeout(idleTimer)
   if (!authorization) return
   idleTimer = setTimeout(() => location.reload(), 15 * 60 * 1000)
 }
-for (const eventName of ['keydown', 'pointerdown', 'wheel', 'touchstart']) {
-  document.addEventListener(eventName, scheduleLock, {passive: true})
+for (const event of ['keydown', 'pointerdown', 'wheel', 'touchstart']) {
+  document.addEventListener(event, scheduleLock, {passive: true})
 }
