@@ -6,11 +6,11 @@ Ghim đọc tài liệu trên máy Windows, tìm đoạn liên quan và trả l�
 
 ## Bản Windows x64 chạy trực tiếp
 
-[Tải Ghim-Windows-x64.zip](https://github.com/dzyuu1612/la-document-assistant/raw/refs/heads/fix/ghim-secure-desktop/downloads/Ghim-Windows-x64.zip) · [Kết quả chạy 140 câu](eval/history/ghim-desktop140.jsonl)
+[Tải Ghim-Windows-x64.zip](https://github.com/dzyuu1612/la-document-assistant/raw/refs/heads/perf/ghim-pdf-holdout/downloads/Ghim-Windows-x64.zip) · [Kết quả chạy 140 câu](eval/history/ghim-desktop140.jsonl)
 
 Giải nén toàn bộ ZIP vào thư mục mới và mở **Ghim.exe**. Giữ nguyên hai thư mục **app** và **runtime** bên cạnh chương trình. Nếu chưa có mô hình, chạy **Cai-AI-Qwen.cmd** theo hướng dẫn trong gói. Thoát bản Ghim cũ từ khay hệ thống trước khi mở bản này. Các bản chạy cùng tài khoản Windows dùng chung thư viện mặc định.
 
-SHA-256 của ZIP là `645291D9605336F6280952B36E0A398D1B5F63AA97A3C0AAFB31B3EA35CFCD55`.
+[Mã SHA-256 của gói](downloads/Ghim-Windows-x64.sha256) · [Kiểm thử 7 PDF thực tế và thời gian trả lời](FRESH-PDF.md)
 
 ## Cài đặt trên Windows x64
 
@@ -20,13 +20,15 @@ SHA-256 của ZIP là `645291D9605336F6280952B36E0A398D1B5F63AA97A3C0AAFB31B3EA3
    ```powershell
    node --version
    ollama pull qwen3.5:4b
-   git clone --branch fix/ghim-secure-desktop https://github.com/dzyuu1612/la-document-assistant.git
+   git clone --branch perf/ghim-pdf-holdout https://github.com/dzyuu1612/la-document-assistant.git
    Set-Location la-document-assistant
    ```
 
 3. Chạy `Chay.cmd` từ File Explorer hoặc `.\Chay.cmd` trong PowerShell. Trình chạy cài các gói từ `package-lock.json` khi máy chưa có thư viện, khởi động máy chủ và mở thẳng ứng dụng tại [http://127.0.0.1:3187](http://127.0.0.1:3187) (không cần nhập mã mở khóa).
 
 Để xem log khởi động trực tiếp, chạy `npm ci` rồi `npm start`. Dùng `Ctrl+C` tại cửa sổ đang chạy `npm start` để dừng máy chủ.
+
+Khi GPU thiếu bộ nhớ, có thể đặt `$env:GHIM_CPU="1"` trong PowerShell rồi chạy `.\Ghim.exe` sau khi thoát máy chủ cũ. Chế độ này chậm hơn và cần RAM trống.
 
 ## Dùng tài liệu mẫu và tệp cá nhân
 
@@ -62,7 +64,7 @@ flowchart TD
 ```
 
 - **Nhập.** PDF.js lấy lớp chữ theo từng trang. Trang scan được kết xuất ảnh cho OCR. Với trang có chữ, Ghim có thể OCR thêm vùng ảnh lớn đủ điều kiện để đọc bảng nhúng. Một số số hiệu viết tay được đọc lại từ vùng đầu trang và đánh dấu khi cần đối chiếu.
-- **Truy xuất.** Ghim chia văn bản theo trang thành đoạn tối đa khoảng 1.150 ký tự, chồng 150 ký tự. Trang ngắn có bảng phân cột được giữ liền khối. Thuật toán cân nhắc mã, điều khoản, ngày, số điện thoại, từ đồng nghĩa Việt–Anh, kiểu gõ thiếu dấu và viết tắt khi xếp hạng.
+- **Truy xuất.** Ghim chia văn bản theo trang thành đoạn tối đa khoảng 1.150 ký tự, chồng 150 ký tự. Trang ngắn có bảng phân cột được giữ liền khối. Bảng dài có cấu trúc phù hợp được tách theo hàng cùng tiêu đề và kỳ báo cáo. Tệp đã nhập bằng bản trước cần được nhập lại để dùng cách đọc bảng mới. Thuật toán cân nhắc mã, điều khoản, ngày, số điện thoại, từ đồng nghĩa Việt–Anh, kiểu gõ thiếu dấu và viết tắt khi xếp hạng.
 - **Trả lời.** Ghim gửi câu hỏi và tối đa 5 đoạn nguồn từ tài liệu đang mở đến mô hình ở máy này. API trả nội dung, model và danh sách nguồn. Số trang trong nhãn `[trang N]` hoặc `[page N]` phải thuộc tập nguồn đã gửi. Khi nguồn trải nhiều trang và câu trả lời chưa dẫn trang được xếp đầu, Ghim cho model đọc riêng trang đó và kiểm tra xem nó có đủ thông tin để trả lời hay không. Khi đủ căn cứ, Ghim có thể bổ sung nhãn của trang vừa đọc. Nếu chưa có câu trả lời có dẫn trang, các đoạn đã tìm vẫn hiện để bạn đọc.
 - **Giới hạn mỗi lần nhập.** Tối đa 15 MiB, 200 trang PDF, 20 trang cần OCR và 2 triệu ký tự đã trích xuất. PDF có mật khẩu cần được mở khóa ở nguồn trước khi nhập. Chất lượng nhận dạng phụ thuộc vào độ rõ và bố cục. Khi số liệu, ngày tháng hoặc chữ trên con dấu quan trọng, hãy mở tệp gốc để kiểm tra.
 
@@ -79,7 +81,7 @@ flowchart TD
 
 ## Dữ liệu và API nội bộ
 
-Ghim.exe và Chay.cmd kiểm tra chữ ký HMAC của máy chủ trên 127.0.0.1:3187 bằng khóa riêng cho mỗi lần khởi động, lưu qua DPAPI trong access.bin. Vé mở ứng dụng dùng một lần có hiệu lực 30 giây. Giao diện xóa vé khỏi URL và đổi lấy phiên trong bộ nhớ. Phiên hết hạn sau 15 phút không gọi API hoặc khi bấm Khóa. Mở lại bằng biểu tượng Ghim để vào thư viện. Người hoặc chương trình chạy dưới cùng tài khoản Windows có thể mở thư viện. Lịch sử hỏi đáp chỉ nằm trong bộ nhớ tab trình duyệt. Lựa chọn VI hoặc EN được lưu trên trình duyệt.
+Ghim.exe và Chay.cmd kiểm tra chữ ký HMAC của máy chủ trên 127.0.0.1:3187 bằng khóa riêng cho mỗi lần khởi động, lưu qua DPAPI trong access.bin. Vé mở ứng dụng dùng một lần có hiệu lực 30 giây. Giao diện xóa vé khỏi URL và đổi lấy phiên trong bộ nhớ. Phiên hết hạn sau 15 phút không gọi API hoặc khi bấm Khóa. Mở lại bằng biểu tượng Ghim để vào thư viện. Người hoặc chương trình chạy dưới cùng tài khoản Windows có thể mở thư viện. Lịch sử hiển thị nằm trong tab. Máy chủ giữ tối đa 24 kết quả mã hóa bằng DPAPI trong RAM trong 120 giây, tách theo phiên, tài liệu, câu hỏi và ngôn ngữ. Khóa phiên hoặc xóa tài liệu sẽ xóa bộ nhớ đệm tương ứng. Lựa chọn VI hoặc EN được lưu trên trình duyệt.
 
 SQLite lưu tại `%LOCALAPPDATA%\DocViet\docs.sqlite`. Tên tài liệu và văn bản trích xuất được mã hóa bằng Windows DPAPI theo tài khoản hiện tại. Tệp gốc và lịch sử hỏi đáp không được lưu vào SQLite. ID, số trang và kích thước dữ liệu vẫn là metadata. Giữ bản gốc nếu cần chuyển sang tài khoản Windows khác. Thiết kế hướng đến thư viện cá nhân trên một máy, dùng cổng loopback mặc định.
 

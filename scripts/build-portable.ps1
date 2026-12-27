@@ -51,6 +51,7 @@ $appFiles = @(
     'privacy.mjs',
     'desktop.mjs',
     'extract.mjs',
+    'tables.mjs',
     'regions.mjs',
     'retrieval.mjs',
     'clarification.mjs',

@@ -12,7 +12,7 @@ import {extract,ExtractionError} from './extract.mjs'
 
 const model=process.env.DOC_MODEL||'qwen3.5:4b'
 import {spawn} from 'node:child_process'
-import {randomUUID} from 'node:crypto'
+import {randomUUID,createHash} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 import {setTimeout as delay} from 'node:timers/promises'
 const token=randomUUID(), port=process.env.LA_MODEL_PORT==='13188'?'13188':'13187', endpoint='http://127.0.0.1:'+port
@@ -23,7 +23,10 @@ async function start(){
  const blob=type=>join(root,'blobs',manifest.layers.find(l=>l.mediaType.endsWith('.'+type)).digest.replace(':','-'))
  const exe=fileURLToPath(new URL('./node_modules/@cherrystudio/llama-server-win32-x64/llama-server.exe',import.meta.url))
  const batch=process.env.LA_BATCH==='1' && port==='13188'
- child=spawn(exe,['-m',blob('model'),...(batch?[]:['--mmproj',blob('projector')]),'--port',port,'--host','127.0.0.1','--api-key',token,'-c',batch?'12288':'8192','-np',batch?'4':'1','--reasoning','off','--no-webui'],{windowsHide:true,stdio:batch?['ignore','ignore','inherit']:'ignore'})
+ // Bound the llama.cpp host-side prompt cache on shared-memory laptops.
+ const cpu=process.env.GHIM_CPU==='1'
+ const compute=cpu?['--no-mmproj-offload','-ngl','0','--device','none','-t','8','--image-max-tokens','1280']:(batch?[]:['--image-max-tokens','1536'])
+ child=spawn(exe,['-m',blob('model'),...(batch?[]:['--mmproj',blob('projector')]),'--port',port,'--host','127.0.0.1','--api-key',token,'-c',batch?'12288':'8192','-np',batch?'4':'1','--reasoning','off','--no-webui','--cache-ram','128',...(batch?[]:['-ub','128']),...compute],{windowsHide:true,stdio:batch?['ignore','ignore','inherit']:'ignore'})
  child.once('error',()=>{child=null})
  child.once('exit',()=>{child=null;ready=null})
  for(let n=0;n<120&&child;n++){
@@ -108,6 +111,67 @@ function citedPages(answer, availablePages){
  }
  return pages
 }
+// Exact request reuse only. Keep questions out of cache keys and protect
+// the short-lived answer payload with the current Windows user's DPAPI.
+function answerCache(){
+ const entries=new Map()
+ let current,epoch=0
+ const remove=key=>{
+  const item=entries.get(key)
+  if(!item)return
+  clearTimeout(item.timer)
+  entries.delete(key)
+ }
+ function clear(id){
+  epoch++
+  for(const [key,item] of entries)if(id===undefined||item.id===id)remove(key)
+ }
+ return {
+  clear,
+  key(id,lang,question,bearer){
+   if(id!==current){clear();current=id}
+   const digest=createHash('sha256').update(JSON.stringify([id,lang,question,bearer])).digest('hex')
+   return {digest,epoch}
+  },
+  read({digest:key}){
+   const item=entries.get(key)
+   if(!item)return
+   if(item.expires<=Date.now()){remove(key);return}
+   return JSON.parse(reveal(item.payload))
+  },
+  write({digest:key,epoch:version},id,result){
+   if(version!==epoch)return
+   if(result.model!==model||result.fallback||!result.sources.length)return
+   remove(key)
+   if(entries.size>=24)remove(entries.keys().next().value)
+   const ttl=120000
+   entries.set(key,{id,payload:protect(JSON.stringify(result)),expires:Date.now()+ttl,
+    timer:setTimeout(()=>remove(key),ttl).unref()})
+  }
+ }
+}
+// Do not silently assign a currency to a bare table value. Only strip a
+// suffix if the same numeric literal is grounded and no currency occurs.
+function groundTableUnits(answer,sources){
+ const text=sources.map(s=>s.text).join('\n')
+ if(!text.includes(' | ')||/\p{Sc}|\b(?:USD|EUR|VND|JPY|GBP|CAD|AUD|CNY|GHS|dollars?|euros?|yen|pounds?|đồng)\b/iu.test(text))return answer
+ return answer.replace(/(\d[\d.,]*)[ \t]+(?:USD|EUR|VND|JPY|GBP|CAD|AUD|CNY|GHS)\b/gu,
+  (full,value)=>text.includes(value)?value:full)
+}
+// For a single explicit deadline, keep the exact time phrase only when
+// the model and its cited evidence agree verbatim after folding spaces.
+function groundedAnswer(answer,sources,deadline){
+ const text=groundTableUnits(answer,sources)
+ if(!deadline||/không|chưa|ngoại lệ|trừ khi|nếu|thay vì|có thể/iu.test(text))return text
+ const dates=[...text.matchAll(/(?:trước|sau|chậm nhất vào) ngày \d{1,2} tháng \d{1,2} năm \d{4}/giu)]
+ const citations=[...text.matchAll(/\[trang (\d+)\]/giu)]
+ if(dates.length!==1||citations.length!==1)return text
+ const phrase=dates[0][0]
+ const page=Number(citations[0][1])
+ if(!phrase.toLowerCase().startsWith(deadline.toLowerCase()))return text
+ const supported=sources.some(s=>s.page===page&&s.text.replace(/\s+/g,' ').toLowerCase().includes(phrase.toLowerCase()))
+ return supported?phrase[0].toUpperCase()+phrase.slice(1)+' '+citations[0][0]:text
+}
 export async function ask(pages,question,lang,generate=chat){
  const sources=retrieve(pages,question)
  if(!sources.length)return {answer:lang==='vi'?'Không tìm thấy thông tin phù hợp trong tài liệu.':'No matching information in this document.',sources,model:messages[lang].search}
@@ -117,7 +181,20 @@ export async function ask(pages,question,lang,generate=chat){
     .replace(/(?<![\p{L}\d_-])(?:bn|bnh)(?![\p{L}\d_-])/gu,'bao nhiêu')
     .replace(/(?<![\p{L}\d_-])(?:đc|dc)(?![\p{L}\d_-])/gu,'được')
     .replace(/(?<![\p{L}\d_-])(?:ko|hok|k0)(?![\p{L}\d_-])/gu,'không')
-  const instructions=answerInstructions[lang]+guidance(natural,lang)
+  let instructions=answerInstructions[lang]+guidance(natural,lang)
+  if(sources.some(s=>s.text.includes(' | '))){
+   instructions+=lang==='vi'
+    ? ' Trả lời ngắn gọn theo đúng hàng và tiêu đề cột. Ghép từng số tiền với đơn vị tương ứng theo thứ tự. Nếu ô và tiêu đề không ghi đơn vị, chỉ ghi số.'
+    : ' Answer briefly using the matching row and column headers. Pair each amount with its currency in order. Keep procurement methods separate from supplier names. If the row and its heading give no units, report just the number without guessing units.'
+  }
+  instructions+=lang==='vi'
+   ? ' Trả lời trực tiếp phần được hỏi. Không tự thêm tên gọi hoặc điền chỗ trống trong văn bản.'
+   : ' Answer directly, without restating the question or adding unsupported details.'
+  const deadline=lang==='vi' && !/(?:^|\s)(?:và|hoặc|rồi)(?:\s|$)/iu.test(natural)
+   && /(?:^|\s)(trước|sau|chậm nhất vào) ngày nào[?!.\s]*$/iu.exec(natural)?.[1]
+  if(deadline){
+   instructions+=' Câu hỏi chỉ cần mốc thời gian. Chỉ ghi cụm thời gian gồm từ chỉ giới hạn, ngày, tháng, năm và dẫn trang. Không nhắc lại tên đề xuất hay chủ thể.'
+  }
   const payload=JSON.stringify({question:natural,sources})
   let answer=await generate(instructions,payload)
   const availablePages=new Set(sources.map(source=>source.page))
@@ -138,14 +215,14 @@ export async function ask(pages,question,lang,generate=chat){
     if(!revised.includes('[NO_SUPPORT]')){
      const revisedPages=citedPages(revised,reviewPages)
      answer=revisedPages.size?revised:revised+' '+citation
-     return {answer,sources,model}
+     return {answer:groundedAnswer(answer,reviewSources,deadline),sources,model}
     }
    }catch(error){
     if(!originalPages.size)throw error
    }
    if(!originalPages.size)throw Error('Missing citation')
   }
-  return {answer,sources,model}
+  return {answer:groundedAnswer(answer,sources,deadline),sources,model}
  }catch{
   return {answer:messages[lang].fallback,sources,model:messages[lang].search,fallback:true}
  }
@@ -153,6 +230,7 @@ export async function ask(pages,question,lang,generate=chat){
 export function app(path,{generate=chat,accessCode}={}){
  if(path!==':memory:'&&!accessCode)accessCode=randomUUID()
  const auth=sessions(accessCode)
+ const cache=answerCache()
  const db=new DatabaseSync(path)
  db.exec('PRAGMA secure_delete=ON; CREATE TABLE IF NOT EXISTS docs(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT,pages TEXT,count INTEGER)')
  initMeta(db)
@@ -188,7 +266,11 @@ export function app(path,{generate=chat,accessCode}={}){
   const token=auth.exchange(bearer)
   return token?send({token}):send({code:'locked'},401)
  }
- if(url==='/api/session'&&method==='DELETE')return send({revoked:auth.revoke(bearer)})
+ if(url==='/api/session'&&method==='DELETE'){
+  const revoked=auth.revoke(bearer)
+  if(revoked||authorized(bearer,accessCode))cache.clear()
+  return send({revoked})
+ }
  if(accessCode&&!auth.valid(bearer)&&!authorized(bearer,accessCode))return send({code:'locked',error:lang==='vi'?'Hãy mở khóa thư viện.':'Unlock the library.'},401)
  if(url==='/api/docs'&&method==='GET')return send(db.prepare('SELECT id,name,count FROM docs ORDER BY id DESC').all().map(row=>({...row,name:reveal(row.name)})))
  const match=url.match(/^\/api\/docs\/(\d+)(\/ask)?$/)
@@ -196,7 +278,7 @@ export function app(path,{generate=chat,accessCode}={}){
  if(match){
  doc=db.prepare('SELECT * FROM docs WHERE id=?').get(match[1])
  if(!doc)return fail('missing',404)
- if(!match[2]&&method==='DELETE'){db.prepare('DELETE FROM docs WHERE id=?').run(doc.id);return send({})}
+ if(!match[2]&&method==='DELETE'){db.prepare('DELETE FROM docs WHERE id=?').run(doc.id);cache.clear(doc.id);return send({})}
  doc.name=reveal(doc.name);doc.pages=JSON.parse(reveal(doc.pages))
  if(!match[2]&&method==='GET')return send(doc)
  }
@@ -216,7 +298,12 @@ export function app(path,{generate=chat,accessCode}={}){
   if(request?.lang==='vi'||request?.lang==='en')lang=request.lang
   const question=typeof request?.question==='string'?request.question.trim():''
   if(!question||question.length>1500||!/[\p{L}\p{N}]/u.test(question))return fail('question',400)
-  return send(await ask(doc.pages,question,lang,generate))
+  const key=cache.key(doc.id,lang,question,bearer)
+  const cached=cache.read(key)
+  if(cached)return send({...cached,cached:true})
+  const result=await ask(doc.pages,question,lang,generate)
+  cache.write(key,doc.id,result)
+  return send(result)
  }
  const form=await new Response(body,{headers:{'Content-Type':req.headers['content-type']}}).formData()
  const file=form.get('file')
@@ -232,7 +319,7 @@ export function app(path,{generate=chat,accessCode}={}){
  }finally{active--}
  }catch{fail('invalid',400)}
  })
- server.on('close',()=>db.close())
+ server.on('close',()=>{cache.clear();db.close()})
  return server
 }
 if(import.meta.main){

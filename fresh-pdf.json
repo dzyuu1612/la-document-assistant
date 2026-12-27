@@ -1,0 +1,262 @@
+[
+  {
+    "id": 1,
+    "file": "tabula-java5.pdf",
+    "lang": "en",
+    "q": "What are both amounts and currencies for the Japan Motors lot with 9 cross country vehicles?",
+    "page": 1,
+    "expected": "62,785,105 Japanese yen and 11,200 USD",
+    "url": "https://raw.githubusercontent.com/tabulapdf/tabula-java/2cdf3b4fd3f7e921dca8cc6814cdd9316be40f0f/src/test/resources/technology/tabula/Publication_of_award_of_Bids_for_Transport_Sector__August_2016.pdf",
+    "sha256": "038126d57e3d9aadfee6c3ac44acc66d4fbdc13598dad8deadd7ec76a2a7d2ab"
+  },
+  {
+    "id": 2,
+    "file": "tabula-java5.pdf",
+    "lang": "en",
+    "q": "Which supplier provided the 20 radar guns?",
+    "page": 1,
+    "expected": "Nadanta Enterprise Limited",
+    "url": "https://raw.githubusercontent.com/tabulapdf/tabula-java/2cdf3b4fd3f7e921dca8cc6814cdd9316be40f0f/src/test/resources/technology/tabula/Publication_of_award_of_Bids_for_Transport_Sector__August_2016.pdf",
+    "sha256": "038126d57e3d9aadfee6c3ac44acc66d4fbdc13598dad8deadd7ec76a2a7d2ab"
+  },
+  {
+    "id": 3,
+    "file": "tabula-java5.pdf",
+    "lang": "en",
+    "q": "How much was the contract for desktop computers (49 No.)?",
+    "page": 1,
+    "expected": "48,020 GHS",
+    "url": "https://raw.githubusercontent.com/tabulapdf/tabula-java/2cdf3b4fd3f7e921dca8cc6814cdd9316be40f0f/src/test/resources/technology/tabula/Publication_of_award_of_Bids_for_Transport_Sector__August_2016.pdf",
+    "sha256": "038126d57e3d9aadfee6c3ac44acc66d4fbdc13598dad8deadd7ec76a2a7d2ab"
+  },
+  {
+    "id": 4,
+    "file": "tabula-java5.pdf",
+    "lang": "en",
+    "q": "Which agency reviewed rainfall data for the intensity duration frequency graphs?",
+    "page": 4,
+    "expected": "Ghana Meteorological Agency",
+    "url": "https://raw.githubusercontent.com/tabulapdf/tabula-java/2cdf3b4fd3f7e921dca8cc6814cdd9316be40f0f/src/test/resources/technology/tabula/Publication_of_award_of_Bids_for_Transport_Sector__August_2016.pdf",
+    "sha256": "038126d57e3d9aadfee6c3ac44acc66d4fbdc13598dad8deadd7ec76a2a7d2ab"
+  },
+  {
+    "id": 5,
+    "file": "tabula-java5.pdf",
+    "lang": "en",
+    "q": "What is the contract amount for IMC Worldwide in GBP?",
+    "page": 4,
+    "expected": "186,924 GBP",
+    "url": "https://raw.githubusercontent.com/tabulapdf/tabula-java/2cdf3b4fd3f7e921dca8cc6814cdd9316be40f0f/src/test/resources/technology/tabula/Publication_of_award_of_Bids_for_Transport_Sector__August_2016.pdf",
+    "sha256": "038126d57e3d9aadfee6c3ac44acc66d4fbdc13598dad8deadd7ec76a2a7d2ab"
+  },
+  {
+    "id": 6,
+    "file": "tabula-java5.pdf",
+    "lang": "en",
+    "q": "What date was the contract signed with Beming Anang and Partners?",
+    "page": 4,
+    "expected": "24 June 2013",
+    "url": "https://raw.githubusercontent.com/tabulapdf/tabula-java/2cdf3b4fd3f7e921dca8cc6814cdd9316be40f0f/src/test/resources/technology/tabula/Publication_of_award_of_Bids_for_Transport_Sector__August_2016.pdf",
+    "sha256": "038126d57e3d9aadfee6c3ac44acc66d4fbdc13598dad8deadd7ec76a2a7d2ab"
+  },
+  {
+    "id": 7,
+    "file": "pdfplumber0.pdf",
+    "lang": "en",
+    "q": "What was the Iowa ethanol price range for W/E 02/24/17?",
+    "page": 1,
+    "expected": "1.35–1.42 USD per gallon",
+    "url": "https://raw.githubusercontent.com/jsvine/pdfplumber/af4c1b149d736e876197c345a6b0378d17b3d189/examples/pdfs/ag-energy-round-up-2017-02-24.pdf",
+    "sha256": "4b9774416291f79421a85fac7ecbb8bf2bc625df9a7207d9dcd3ba845f3146fb"
+  },
+  {
+    "id": 8,
+    "file": "pdfplumber0.pdf",
+    "lang": "en",
+    "q": "What was the biomass price for straw last week?",
+    "page": 1,
+    "expected": "54.29",
+    "url": "https://raw.githubusercontent.com/jsvine/pdfplumber/af4c1b149d736e876197c345a6b0378d17b3d189/examples/pdfs/ag-energy-round-up-2017-02-24.pdf",
+    "sha256": "4b9774416291f79421a85fac7ecbb8bf2bc625df9a7207d9dcd3ba845f3146fb"
+  },
+  {
+    "id": 9,
+    "file": "pdfplumber0.pdf",
+    "lang": "en",
+    "q": "What is the year ago value for NYMEX crude oil?",
+    "page": 1,
+    "expected": "30.77 USD/barrel",
+    "url": "https://raw.githubusercontent.com/jsvine/pdfplumber/af4c1b149d736e876197c345a6b0378d17b3d189/examples/pdfs/ag-energy-round-up-2017-02-24.pdf",
+    "sha256": "4b9774416291f79421a85fac7ecbb8bf2bc625df9a7207d9dcd3ba845f3146fb"
+  },
+  {
+    "id": 10,
+    "file": "pdfplumber0.pdf",
+    "lang": "en",
+    "q": "What was the grass biomass price for W/E 02/24/17?",
+    "page": 1,
+    "expected": "61.46",
+    "url": "https://raw.githubusercontent.com/jsvine/pdfplumber/af4c1b149d736e876197c345a6b0378d17b3d189/examples/pdfs/ag-energy-round-up-2017-02-24.pdf",
+    "sha256": "4b9774416291f79421a85fac7ecbb8bf2bc625df9a7207d9dcd3ba845f3146fb"
+  },
+  {
+    "id": 11,
+    "file": "nom-vn16.pdf",
+    "lang": "vi",
+    "q": "Hà Nội đề nghị treo cờ Tổ quốc từ ngày nào đến hết ngày nào?",
+    "page": 1,
+    "expected": "10/5/2026 đến hết 14/5/2026",
+    "url": "https://raw.githubusercontent.com/nrl-ai/nom-vn/2c99458ff55d7aa6b8c97398e2f0b1282efbcb73/benchmarks/data/vn_documents_ocr_v2/docs/real_hanoi_tb_453_flag.pdf",
+    "sha256": "e81721e5b3b6b97a28c53fb6bfbe56afa536da502c04608b8a369e33e005130a"
+  },
+  {
+    "id": 12,
+    "file": "nom-vn16.pdf",
+    "lang": "vi",
+    "q": "Đại hội Mặt trận Tổ quốc Việt Nam lần thứ mấy và nhiệm kỳ nào?",
+    "page": 1,
+    "expected": "XI, 2026–2031",
+    "url": "https://raw.githubusercontent.com/nrl-ai/nom-vn/2c99458ff55d7aa6b8c97398e2f0b1282efbcb73/benchmarks/data/vn_documents_ocr_v2/docs/real_hanoi_tb_453_flag.pdf",
+    "sha256": "e81721e5b3b6b97a28c53fb6bfbe56afa536da502c04608b8a369e33e005130a"
+  },
+  {
+    "id": 13,
+    "file": "nom-vn16.pdf",
+    "lang": "vi",
+    "q": "Ai là Phó Chánh Văn phòng ký thông báo treo cờ?",
+    "page": 1,
+    "expected": "Võ Tuấn Anh",
+    "url": "https://raw.githubusercontent.com/nrl-ai/nom-vn/2c99458ff55d7aa6b8c97398e2f0b1282efbcb73/benchmarks/data/vn_documents_ocr_v2/docs/real_hanoi_tb_453_flag.pdf",
+    "sha256": "e81721e5b3b6b97a28c53fb6bfbe56afa536da502c04608b8a369e33e005130a"
+  },
+  {
+    "id": 14,
+    "file": "OCRmyPDF5.pdf",
+    "lang": "en",
+    "q": "What did the narrator get when he prayed for fishing equipment, and what was missing?",
+    "page": 1,
+    "expected": "fish-line, no hooks",
+    "url": "https://raw.githubusercontent.com/ocrmypdf/OCRmyPDF/be105958dda2e06e22ac6bafd12fac6092f3f676/tests/resources/c03-29.pdf",
+    "sha256": "c2ff83af7d028c95209cc7eebdf80fd5bb4cd292973ed6601e4bab7d1929f201"
+  },
+  {
+    "id": 15,
+    "file": "OCRmyPDF5.pdf",
+    "lang": "en",
+    "q": "What did the widow clean off the clothes?",
+    "page": 1,
+    "expected": "grease and clay",
+    "url": "https://raw.githubusercontent.com/ocrmypdf/OCRmyPDF/be105958dda2e06e22ac6bafd12fac6092f3f676/tests/resources/c03-29.pdf",
+    "sha256": "c2ff83af7d028c95209cc7eebdf80fd5bb4cd292973ed6601e4bab7d1929f201"
+  },
+  {
+    "id": 16,
+    "file": "OCRmyPDF5.pdf",
+    "lang": "en",
+    "q": "What kind of gifts did the widow say one could get by praying?",
+    "page": 1,
+    "expected": "spiritual gifts",
+    "url": "https://raw.githubusercontent.com/ocrmypdf/OCRmyPDF/be105958dda2e06e22ac6bafd12fac6092f3f676/tests/resources/c03-29.pdf",
+    "sha256": "c2ff83af7d028c95209cc7eebdf80fd5bb4cd292973ed6601e4bab7d1929f201"
+  },
+  {
+    "id": 17,
+    "file": "nom-vn15.pdf",
+    "lang": "vi",
+    "q": "Theo Điều 2, quyết định có hiệu lực khi nào?",
+    "page": 1,
+    "expected": "từ ngày ký",
+    "url": "https://raw.githubusercontent.com/nrl-ai/nom-vn/2c99458ff55d7aa6b8c97398e2f0b1282efbcb73/benchmarks/data/vn_documents_ocr_v2/docs/real_hanoi_qd_2280_water.pdf",
+    "sha256": "c68b93813862685f7e40001cd21f4b05bf74ee7fda53a4f1c80587ef9dd7c14e"
+  },
+  {
+    "id": 18,
+    "file": "nom-vn15.pdf",
+    "lang": "vi",
+    "q": "Sở Xây dựng trình tờ trình số bao nhiêu và ngày nào?",
+    "page": 1,
+    "expected": "191/TTr-SXD ngày 10/4/2026",
+    "url": "https://raw.githubusercontent.com/nrl-ai/nom-vn/2c99458ff55d7aa6b8c97398e2f0b1282efbcb73/benchmarks/data/vn_documents_ocr_v2/docs/real_hanoi_qd_2280_water.pdf",
+    "sha256": "c68b93813862685f7e40001cd21f4b05bf74ee7fda53a4f1c80587ef9dd7c14e"
+  },
+  {
+    "id": 19,
+    "file": "nom-vn15.pdf",
+    "lang": "vi",
+    "q": "Phó Chủ tịch nào ký quyết định chống úng ngập?",
+    "page": 1,
+    "expected": "Trương Việt Dũng",
+    "url": "https://raw.githubusercontent.com/nrl-ai/nom-vn/2c99458ff55d7aa6b8c97398e2f0b1282efbcb73/benchmarks/data/vn_documents_ocr_v2/docs/real_hanoi_qd_2280_water.pdf",
+    "sha256": "c68b93813862685f7e40001cd21f4b05bf74ee7fda53a4f1c80587ef9dd7c14e"
+  },
+  {
+    "id": 20,
+    "file": "nom-vn15.pdf",
+    "lang": "vi",
+    "q": "Kế hoạch 325/KH-UBND được ban hành ngày nào?",
+    "page": 1,
+    "expected": "03/12/2025",
+    "url": "https://raw.githubusercontent.com/nrl-ai/nom-vn/2c99458ff55d7aa6b8c97398e2f0b1282efbcb73/benchmarks/data/vn_documents_ocr_v2/docs/real_hanoi_qd_2280_water.pdf",
+    "sha256": "c68b93813862685f7e40001cd21f4b05bf74ee7fda53a4f1c80587ef9dd7c14e"
+  },
+  {
+    "id": 21,
+    "file": "tabula-java0.pdf",
+    "lang": "en",
+    "q": "In Table 325, how many total arrests were recorded for robbery in 2009?",
+    "page": 1,
+    "expected": "100,496",
+    "url": "https://raw.githubusercontent.com/tabulapdf/tabula-java/2cdf3b4fd3f7e921dca8cc6814cdd9316be40f0f/src/test/resources/technology/tabula/12s0324.pdf",
+    "sha256": "092853e4af150d1c72f474a59ce902305e8675c1d04059d5e2af4a628bc6dfbd"
+  },
+  {
+    "id": 22,
+    "file": "tabula-java0.pdf",
+    "lang": "en",
+    "q": "In Table 325, how many total arrests were recorded for burglary in 2009?",
+    "page": 1,
+    "expected": "234,551",
+    "url": "https://raw.githubusercontent.com/tabulapdf/tabula-java/2cdf3b4fd3f7e921dca8cc6814cdd9316be40f0f/src/test/resources/technology/tabula/12s0324.pdf",
+    "sha256": "092853e4af150d1c72f474a59ce902305e8675c1d04059d5e2af4a628bc6dfbd"
+  },
+  {
+    "id": 23,
+    "file": "tabula-java0.pdf",
+    "lang": "en",
+    "q": "How many law enforcement agencies reported data for Table 325 on arrests by race?",
+    "page": 1,
+    "expected": "12,371",
+    "url": "https://raw.githubusercontent.com/tabulapdf/tabula-java/2cdf3b4fd3f7e921dca8cc6814cdd9316be40f0f/src/test/resources/technology/tabula/12s0324.pdf",
+    "sha256": "092853e4af150d1c72f474a59ce902305e8675c1d04059d5e2af4a628bc6dfbd"
+  },
+  {
+    "id": 24,
+    "file": "nom-vn13.pdf",
+    "lang": "vi",
+    "q": "Công văn của Văn phòng Chính phủ mang số hiệu gì?",
+    "page": 1,
+    "expected": "3722/VPCP-CN",
+    "url": "https://raw.githubusercontent.com/nrl-ai/nom-vn/2c99458ff55d7aa6b8c97398e2f0b1282efbcb73/benchmarks/data/vn_documents_ocr_v2/docs/real_cv_3722_metro.pdf",
+    "sha256": "d7d52b1a62b56a35540e5a434c85c416b73f302f65d44330a59316f60e0e12c1"
+  },
+  {
+    "id": 25,
+    "file": "nom-vn13.pdf",
+    "lang": "vi",
+    "q": "Các bộ phải gửi ý kiến về Đồng Nai trước ngày nào?",
+    "page": 1,
+    "expected": "trước ngày 10/5/2026",
+    "url": "https://raw.githubusercontent.com/nrl-ai/nom-vn/2c99458ff55d7aa6b8c97398e2f0b1282efbcb73/benchmarks/data/vn_documents_ocr_v2/docs/real_cv_3722_metro.pdf",
+    "sha256": "d7d52b1a62b56a35540e5a434c85c416b73f302f65d44330a59316f60e0e12c1"
+  },
+  {
+    "id": 26,
+    "file": "nom-vn13.pdf",
+    "lang": "vi",
+    "q": "Tuyến Metro Bến Thành - Suối Tiên được đề nghị kéo dài đến đâu?",
+    "page": 1,
+    "expected": "Trung tâm hành chính tỉnh và Cảng hàng không quốc tế Long Thành",
+    "url": "https://raw.githubusercontent.com/nrl-ai/nom-vn/2c99458ff55d7aa6b8c97398e2f0b1282efbcb73/benchmarks/data/vn_documents_ocr_v2/docs/real_cv_3722_metro.pdf",
+    "sha256": "d7d52b1a62b56a35540e5a434c85c416b73f302f65d44330a59316f60e0e12c1"
+  }
+]

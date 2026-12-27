@@ -209,9 +209,76 @@ function typoDistanceOne(left, right) {
     (left[i] === right[i + 1] && left[i + 1] === right[i] && left.slice(i + 2) === right.slice(i + 2))
 }
 
-function chunksOf(pages) {
+// Retain column meaning when a table spans several retrieval windows.
+function tableChunks(page) {
+  if (page.length <= 2400 || !page.includes('|')) return
+  const lines = page.split('\n')
+  const start = lines.findIndex(line => line.split('|').length >= 4)
+  if (start < 0 || start > 4) return
+  const header = lines[start]
+  const rows = lines.slice(start+1)
+  const numbered = /^(serial|no\.|stt)\b/i.test(header)
+  const series = /last week|year ago|previous|kỳ trước|năm trước/i.test(header)
+  if (!numbered && !series) return
+  const data = line => numbered ? /^\d+\s*\|/.test(line) : line.split('|').length >= 4 && /\d[.,]\d/.test(line)
+  if (rows.filter(data).length < 3) return
+  const chunks = []
+  let section = ''
+  const labels=header.split('|').map(s=>s.trim())
+  const prefix = lines.slice(0,series?start:start+1).join('\n')
+  for (const row of rows) {
+    if (data(row)) {
+      let detail=row
+      if(series && /^(?:W\/E|\d|week|month|current|kỳ này)/i.test(labels[0])){
+        const [name,...values]=row.split('|').map(s=>s.trim())
+        detail=[name,...values.map((value,i)=>labels[i]?labels[i]+': '+value:value)].join(' | ')
+      }
+      chunks.push([prefix,section,detail].filter(Boolean).join('\n'))
+    } else if (row.trim() && !/^\d+(?:\.\d+)?$/.test(row.trim())) {
+      section = row
+    }
+  }
+  return chunks
+}
+
+// A reference to one numbered table should not bring in a similarly
+// labelled row from the preceding table on the same page.
+function numberedTable(page,number){
+  if (!number || !page.includes('|')) return
+  const headings=[...page.matchAll(/^(?:Table|Bảng)\s+(\d+)[.:\s]/gimu)]
+  const index=headings.findIndex(m=>m[1]===number)
+  if(index<0)return
+  const section=page.slice(headings[index].index,headings[index+1]?.index)
+  const lines=section.replace(/(?:\s*\.){4,}(?= *\|)/g,' ').split('\n')
+  const first=lines.findIndex(line=>line.split('|').length>=4&&/\|\s*\d/.test(line))
+  if(first<1||first>12||lines.length-first<3)return
+  const header=lines.slice(0,first).join('\n')
+  if(header.length>720)return
+  const chunks=[]
+  let rows=[]
+  for(const line of lines.slice(first)){
+    if(rows.length && rows.join('\n').length+line.length>520){
+      chunks.push([header,...rows].join('\n'))
+      rows=[]
+    }
+    rows.push(line)
+  }
+  if(rows.length)chunks.push([header,...rows].join('\n'))
+  return chunks
+}
+
+function chunksOf(pages, structured, tableNumber) {
   const chunks = []
   pages.forEach((page, index) => {
+    const rows = numberedTable(page,tableNumber) || tableChunks(page)
+    if (rows) {
+      for (const text of rows) {
+        const chunk = {page:index+1,text}
+        chunks.push(chunk)
+        structured.add(chunk)
+      }
+      return
+    }
     // Keep short table rows, headers and the surrounding page label together.
     if(page.length<=2400 && /\|[^\n]+\|/.test(page)){
       chunks.push({page:index+1,text:page})
@@ -247,7 +314,8 @@ export function retrieve(pages, question) {
   // Avoid counting the "allowed"/"approved" idea twice in expressions such as "not allowed".
   const direction = polarity(tokens)
   const wanted = references(query)
-  const chunks = chunksOf(pages)
+  const structured = new Set()
+  const chunks = chunksOf(pages, structured, /\b(?:table|bang)\s+(\d+)\b/.exec(query)?.[1])
   const documentFrequency = new Map()
   const eligible = []
   const wantedCompacts = new Set([...wanted.ids].map(compact))
@@ -298,10 +366,22 @@ export function retrieve(pages, question) {
     return {chunk, exactIds, score:topicScore + referencesScore + directionScore}
   }).sort((left, right) => right.exactIds - left.exactIds || right.score - left.score)
 
-  const matches = ranked.filter(item => item.score > 0)
+  const unique = new Set()
+  const matches = ranked.filter(({score,chunk}) => {
+    if (score <= 0) return false
+    const fingerprint = chunk.text.normalize('NFC').replace(/\s+/g,' ').trim()
+    if (unique.has(fingerprint)) return false
+    unique.add(fingerprint)
+    return true
+  })
   if (!matches.length) {
     const overview = /\b(?:tom tat|tong quan|y chinh|summary|summarize|overview|main points)\b/.test(tokens.join(' '))
     return overview && !wanted.ids.size && !wanted.clauses.size && !wanted.phones.size ? chunks.slice(0, 5) : []
+  }
+  if (structured.has(matches[0].chunk) && !/\b(?:all|list|compare|tat ca|so sanh|tong cong|grand total)\b/.test(query)) {
+    // A row lookup needs the closest rows, even if they share one page.
+    const cutoff = matches[0].score * 0.65
+    return matches.filter(m => m.score >= cutoff).slice(0,3).map(m => m.chunk)
   }
   const best = []
   const seen = new Set()

@@ -1,3 +1,4 @@
+import {tableText} from './tables.mjs'
 import { extname } from 'node:path';
 import {fileURLToPath} from 'node:url'
 import {majorFigure,renderRegion} from './regions.mjs'
@@ -51,7 +52,7 @@ async function pdf(buffer, vision) {
     for (let n = 1; n <= doc.numPages; n++) {
       const page = await doc.getPage(n);
       const {items} = await page.getTextContent();
-      let text = pageText(items);
+      let text = tableText(page,items) || pageText(items);
       const figure=text ? await majorFigure(page) : null
       if (!text || figure) {
         if (++scans > 20) throw new ExtractionError('ocr_pages',

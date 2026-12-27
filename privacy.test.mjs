@@ -203,3 +203,33 @@ test('Unrelated HTTP 200 service cannot trigger desktop launch',async t=>{
  t.after(()=>server.close())
  await assert.rejects(launchUrl('http://127.0.0.1:'+server.address().port,code),/Unverified/)
 })
+
+test('Exact repeats stay isolated by language, selected document and authorization',async t=>{
+ let calls=0
+ const {add,request,ask,url}=await fixture(t,async()=>String(++calls))
+ const first=await add(sample),second=await add(sample)
+ const question='Mã phiếu?'
+ const fresh=await (await ask(first,question)).json()
+ const hit=await (await ask(first,question)).json()
+ assert.equal(hit.cached,true)
+ assert.equal(hit.answer,fresh.answer)
+ assert.equal(calls,1)
+ const path='/'+first+'/ask'
+ const body=JSON.stringify({question,lang:'en'})
+ assert.equal((await fetch(url+'/api/docs'+path,{method:'POST',body})).status,401)
+ await request(path,{method:'POST',body})
+ assert.equal(calls,2)
+ await ask(second,question)
+ await ask(first,question)
+ assert.equal(calls,4)
+ await request('/'+first,{method:'DELETE'})
+ assert.equal((await ask(first,question)).status,404)
+})
+test('Failed model answers are not cached',async t=>{
+ let calls=0
+ const {add,ask}=await fixture(t,async()=>{if(++calls===1)throw Error();return 'OK'})
+ const id=await add(sample)
+ assert.ok((await (await ask(id,'Mã phiếu?')).json()).fallback)
+ assert.equal((await (await ask(id,'Mã phiếu?')).json()).model,'qwen3.5:4b')
+ assert.equal(calls,2)
+})

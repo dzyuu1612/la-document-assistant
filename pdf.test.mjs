@@ -53,3 +53,63 @@ test('One unique source page can supply a missing citation',async()=>{
  const r=await ask(['Phiếu nhập AB-003.'],'AB-003','vi',async()=> 'Phiếu nhập.')
  assert.match(r.answer,/\[trang 1\]/)
 })
+
+import {tableText} from './tables.mjs'
+test('Rotated tables preserve adjacent amounts and currencies without absorbing the method',()=>{
+ const items=[]
+ const page={getViewport:()=>({convertToViewportPoint:(y,x)=>[x,y]})}
+ const line=(y,values)=>values.forEach((str,i)=>items.push({str,transform:[0,1,-1,0,y,20+100*i],width:35}))
+ line(12,['Serial','Description','Method','Supplier','Amount','Currency'])
+ line(24,['1','Chairs','ICB','Oak','120','USD'])
+ line(36,['2','Desks','NCB','Acme','910','JPY'])
+ line(46,['','','','','10','USD'])
+ line(58,['3','Shelves','ICB','Pine','420','GBP'])
+ const result=tableText(page,items.reverse())
+ assert.match(result,/NCB \| Acme \| 910 \/ 10 \| JPY \/ USD/)
+ assert.match(result,/3 \| Shelves/)
+})
+test('Long tables retain headings and the matching row, duplicate pages do not fill results',()=>{
+ const lines=['Serial | Name | Supplier | Amount | Currency']
+ for(let i=0;i<110;i++)lines.push(i+' | Monitor | Firm '+i+' | 225 | EUR')
+ lines[82]='81 | Camera | Redwood | 150 | USD'
+ const page=lines.join('\n')
+ const sources=retrieve([page,page],'Which supplier sold the camera?')
+ assert.match(sources[0].text,/Serial.*Currency\n81 \| Camera/)
+ assert.equal(sources.length,1)
+})
+
+test('Financial series tie each value to its own period',()=>{
+ const page=['Daily prices','W/E 01/12 | Last Week | Year Ago | Report',
+   ...Array.from({length:100},(_,i)=>'Commodity '+i+' | 5.25 | 3.15 | 2.90 | Link')].join('\n')
+ const [source]=retrieve([page],'What was the last week price for commodity 55?')
+ assert.match(source.text,/Commodity 55 \| W\/E 01\/12: 5.25 \| Last Week: 3.15 \| Year Ago: 2.90/)
+})
+
+test('Numbered tables keep the selected heading, reporting note and rows together',()=>{
+ const table=n=>['Table '+n+'. Annual data','Reported by '+(100+n)+' offices','Name | Total | Local | Other',
+   ...Array.from({length:32},(_,i)=>'Product '+i+' . . . . . . | '+(n*100+i)+' | 3 | 1')].join('\n')
+ const sources=retrieve([table(7)+'\n'+table(8)],'What is the total for product 23 in Table 8?')
+ assert.match(sources[0].text,/Product 23\s+\| 823/)
+ for(const source of sources){
+  assert.match(source.text,/Table 8.*\nReported by 108 offices/)
+  assert.doesNotMatch(source.text,/Table 7/)
+ }
+})
+
+test('Do not invent an ISO currency suffix when a table provides bare figures',async()=>{
+ const generate=async()=> 'Price was 41.25 USD [page 1].'
+ const table='Product | Price | Last month\nCoffee | 41.25 | 30.15'
+ const bare=await ask([table],'Coffee price?','en',generate)
+ assert.equal(bare.answer,'Price was 41.25 [page 1].')
+ const stated=await ask([table+' USD'],'Coffee price?','en',generate)
+ assert.equal(stated.answer,'Price was 41.25 USD [page 1].')
+})
+
+test('A single deadline is quoted only when supported by its cited source',async()=>{
+ const page='Nộp hồ sơ trước ngày 15 tháng\n8 năm 2027.'
+ const q='Nộp hồ sơ trước ngày nào?'
+ const result=await ask([page],q,'vi',async()=> 'Nộp hồ sơ xét tuyển trước ngày 15 tháng 8 năm 2027 [trang 1].')
+ assert.equal(result.answer,'Trước ngày 15 tháng 8 năm 2027 [trang 1]')
+ const answer='Không rõ có phải trước ngày 16 tháng 8 năm 2027 [trang 1].'
+ assert.equal((await ask([page],q,'vi',async()=>answer)).answer,answer)
+})
