@@ -4,6 +4,14 @@ Ghim đọc tài liệu trên máy Windows, tìm đoạn liên quan và trả l�
 
 [Tài liệu luồng xử lý (Word)](docs/Luong-xu-ly-La.docx) · [Báo cáo kiểm thử](REPORT.md) · [Đối chiếu 156 câu trả lời](doi-chieu.html) · [English quick start](#english-quick-start)
 
+## Bản Windows x64 chạy trực tiếp
+
+[Tải Ghim-Windows-x64.zip](https://github.com/dzyuu1612/la-document-assistant/raw/refs/heads/fix/ghim-secure-desktop/downloads/Ghim-Windows-x64.zip) · [Kết quả chạy 140 câu](eval/history/ghim-desktop140.jsonl)
+
+Giải nén toàn bộ ZIP vào thư mục mới và mở **Ghim.exe**. Giữ nguyên hai thư mục **app** và **runtime** bên cạnh chương trình. Nếu chưa có mô hình, chạy **Cai-AI-Qwen.cmd** theo hướng dẫn trong gói. Thoát bản Ghim cũ từ khay hệ thống trước khi mở bản này. Các bản chạy cùng tài khoản Windows dùng chung thư viện mặc định.
+
+SHA-256 của ZIP là `645291D9605336F6280952B36E0A398D1B5F63AA97A3C0AAFB31B3EA35CFCD55`.
+
 ## Cài đặt trên Windows x64
 
 1. Cài Git, Node.js 24 x64 và Ollama. Mở lại PowerShell sau khi cài để cập nhật `PATH`. [Git](https://git-scm.com/install/windows) · [Node.js](https://nodejs.org/en/download) · [Ollama](https://ollama.com/download/windows)
@@ -12,7 +20,7 @@ Ghim đọc tài liệu trên máy Windows, tìm đoạn liên quan và trả l�
    ```powershell
    node --version
    ollama pull qwen3.5:4b
-   git clone https://github.com/dzyuu1612/la-document-assistant.git
+   git clone --branch fix/ghim-secure-desktop https://github.com/dzyuu1612/la-document-assistant.git
    Set-Location la-document-assistant
    ```
 
@@ -71,11 +79,11 @@ flowchart TD
 
 ## Dữ liệu và API nội bộ
 
-Máy chủ nghe tại `127.0.0.1:3187` và mở trực tiếp vào thư viện (không yêu cầu mã mở khóa phiên theo mặc định). Lịch sử hỏi đáp chỉ nằm trong bộ nhớ tab trình duyệt. Lựa chọn VI hoặc EN được lưu trên trình duyệt.
+Ghim.exe và Chay.cmd kiểm tra chữ ký HMAC của máy chủ trên 127.0.0.1:3187 bằng khóa riêng cho mỗi lần khởi động, lưu qua DPAPI trong access.bin. Vé mở ứng dụng dùng một lần có hiệu lực 30 giây. Giao diện xóa vé khỏi URL và đổi lấy phiên trong bộ nhớ. Phiên hết hạn sau 15 phút không gọi API hoặc khi bấm Khóa. Mở lại bằng biểu tượng Ghim để vào thư viện. Người hoặc chương trình chạy dưới cùng tài khoản Windows có thể mở thư viện. Lịch sử hỏi đáp chỉ nằm trong bộ nhớ tab trình duyệt. Lựa chọn VI hoặc EN được lưu trên trình duyệt.
 
 SQLite lưu tại `%LOCALAPPDATA%\DocViet\docs.sqlite`. Tên tài liệu và văn bản trích xuất được mã hóa bằng Windows DPAPI theo tài khoản hiện tại. Tệp gốc và lịch sử hỏi đáp không được lưu vào SQLite. ID, số trang và kích thước dữ liệu vẫn là metadata. Giữ bản gốc nếu cần chuyển sang tài khoản Windows khác. Thiết kế hướng đến thư viện cá nhân trên một máy, dùng cổng loopback mặc định.
 
-Dùng `X-Language: vi` hoặc `X-Language: en` để chọn ngôn ngữ thông báo (nếu bật chế độ khóa tùy chọn bằng `accessCode`, API yêu cầu thêm header `Authorization: Bearer <mã>`). Endpoint hỏi đáp cũng nhận `lang` trong JSON. Giữ nguyên địa chỉ `127.0.0.1`, vì máy chủ kiểm tra header Host và Origin.
+Dùng `X-Language: vi` hoặc `X-Language: en` để chọn ngôn ngữ thông báo. Mọi API tài liệu yêu cầu `Authorization: Bearer <mã>`. Khi tích hợp thủ công, chạy `node privacy.mjs` trên cùng tài khoản và giữ kín mã này cho đến khi khởi động lại máy chủ. Endpoint hỏi đáp cũng nhận `lang` trong JSON. Giữ nguyên địa chỉ `127.0.0.1`, vì máy chủ kiểm tra header Host và Origin.
 
 | Method và đường dẫn | Dữ liệu gửi | Kết quả chính |
 | --- | --- | --- |
@@ -120,7 +128,7 @@ Sau một lần chỉnh diễn giải nữa, 5 câu lỗi của lượt 140 câu
 | --- | --- |
 | Không chạy được `node`, `npm` hoặc `ollama` | Mở PowerShell mới, kiểm tra `node --version` và `ollama --version`. Cài Node.js 24 x64 cho gói native trên Windows. |
 | `Chay.cmd` báo `Server not ready` | Đợi vài giây và chạy lại. Dùng `npm start` để xem log, và kiểm tra xem cổng 3187 đang do bản Ghim khác sử dụng hay không. |
-| Mã mở khóa không còn hợp lệ | Mở lại `Chay.cmd` để lấy mã của phiên server hiện tại. Sử dụng cùng tài khoản Windows đã khởi động ứng dụng. |
+| Mã mở khóa không còn hợp lệ | Mở lại `Ghim.exe` hoặc `Chay.cmd` để tạo phiên mới. Sử dụng cùng tài khoản Windows đã khởi động ứng dụng. |
 | Có đoạn nguồn nhưng model chưa trả lời | Kiểm tra `ollama list` có `qwen3.5:4b`. Chờ model tải lần đầu. Đảm bảo bản cài có `node_modules/@cherrystudio/llama-server-win32-x64/llama-server.exe`. |
 | Dùng thư mục model khác | Đặt `$env:OLLAMA_MODELS` tới thư mục có `manifests` và `blobs` trước khi chạy `npm start`. Mặc định Ghim đọc thư mục `.ollama/models` trong hồ sơ người dùng. Model mặc định đọc cả trọng số và projector từ manifest. |
 | OCR thiếu trang, bảng hoặc số liệu | Thử ảnh rõ hơn hoặc chia PDF theo giới hạn. Tải lại tài liệu đã nhập bằng bản cũ để chạy bộ trích xuất hiện tại. |
@@ -136,7 +144,7 @@ Sau một lần chỉnh diễn giải nữa, 5 câu lỗi của lượt 140 câu
 ## English quick start
 
 1. Install Git, Node.js 24 x64, and Ollama on Windows. Run `ollama pull qwen3.5:4b` to download the model.
-2. Clone this repository and run `Chay.cmd`. Open [http://127.0.0.1:3187](http://127.0.0.1:3187) and select **EN** (no unlock code is required by default).
+2. Clone this repository and run `Chay.cmd`. Use the automatically opened window and select **EN**. Direct links require authentication. Relaunch Ghim.exe or Chay.cmd for passwordless access.
 3. Try the sample PDF or upload a PDF, DOCX, UTF-8 TXT, PNG, or JPEG. Ask **What is the payment deadline?** and open the page cited in the answer.
 4. Run `npm ci` and `npm test` for automated checks. Run `npm run real140 -- answers-140.jsonl` or `npm run realpdf -- answers-pdf.jsonl` for local-model evaluation.
 

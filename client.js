@@ -2,7 +2,8 @@ const copy = {
   vi: {
     skipToMain: 'Chuyển đến nội dung chính',
     unlock: 'Mở khóa thư viện',
-    unlockHelp: 'Chạy Chay.cmd trong thư mục Ghim và dán mã từ cửa sổ lệnh. Mã thay đổi khi máy chủ khởi động lại.',
+    readTab: 'Đọc',
+    unlockHelp: 'Mở lại Ghim.exe hoặc Chay.cmd để tự đăng nhập. Nếu cần nhập mã, chạy node privacy.mjs trong thư mục mã nguồn.',
     code: 'Mã mở khóa',
     showCode: 'Hiện mã mở khóa',
     hideCode: 'Ẩn mã mở khóa',
@@ -59,7 +60,8 @@ const copy = {
   en: {
     skipToMain: 'Skip to main content',
     unlock: 'Unlock library',
-    unlockHelp: 'Run Chay.cmd in the Ghim folder and paste the code from the terminal. It changes when the server restarts.',
+    readTab: 'Read',
+    unlockHelp: 'Reopen Ghim.exe or Chay.cmd to sign in automatically. For manual access, run node privacy.mjs in the source folder.',
     code: 'Unlock code',
     showCode: 'Show unlock code',
     hideCode: 'Hide unlock code',
@@ -282,6 +284,7 @@ function renderLibrary() {
     append(button, 'small', t('count')(item.count), 'doc-pages')
 
     button.addEventListener('click', () => {
+      if (selected?.id === item.id) switchView('reader')
       if (selected?.id !== item.id) {
         run('opening', async () => showDocument(await api('/' + item.id)))
       }
@@ -321,7 +324,18 @@ function showPage(page, options = {}) {
   updateControls()
 }
 
+function switchView(view) {
+  workspace.dataset.view = view
+  for (const button of workspace.querySelectorAll('.mobile-nav button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.view === view))
+  }
+}
+for (const button of workspace.querySelectorAll('.mobile-nav button')) {
+  button.addEventListener('click', () => switchView(button.dataset.view))
+}
+
 function jumpToPage(page) {
+  switchView('reader')
   if (!selected || page < 1 || page > selected.pages.length) return
   showPage(page, {resetScroll: true, animate: page !== currentPage, highlight: true})
   element('paper').scrollIntoView({block: 'nearest', behavior: 'smooth'})
@@ -415,6 +429,7 @@ function renderChat() {
 }
 
 function showDocument(data) {
+  switchView(data ? "reader" : "library")
   selected = data
   element('document').hidden = !data
   element('empty').hidden = Boolean(data)
@@ -716,7 +731,12 @@ async function openLibrary() {
   }
 }
 
-element('lock').addEventListener('click', () => location.reload())
+function lockLibrary() {
+  fetch('/api/session', {method:'DELETE', headers:{Authorization:'Bearer '+authorization}, redirect:'error', keepalive:true}).catch(() => {})
+  authorization = ''
+  location.reload()
+}
+element('lock').addEventListener('click', lockLibrary)
 element('unlock').addEventListener('submit', async event => {
   event.preventDefault()
   if (pending) return
@@ -727,13 +747,24 @@ element('unlock').addEventListener('submit', async event => {
 addEventListener('pageshow', event => {
   if (event.persisted) location.reload()
 })
-openLibrary()
+async function startLibrary() {
+  const launch = new URLSearchParams(location.hash.slice(1)).get('launch')
+  if (launch) {
+    history.replaceState(null, '', location.pathname)
+    try {
+      const result = await fetch('/api/session', {method:'POST', headers:{Authorization:'Bearer '+launch}, redirect:'error'})
+      if (result.ok) authorization = (await result.json()).token
+    } catch { /* A failed launch falls back to the locked screen. */ }
+  }
+  await openLibrary()
+}
+startLibrary()
 
 let idleTimer
 function scheduleLock() {
   clearTimeout(idleTimer)
   if (!authorization) return
-  idleTimer = setTimeout(() => location.reload(), 15 * 60 * 1000)
+  idleTimer = setTimeout(lockLibrary, 15 * 60 * 1000)
 }
 for (const event of ['keydown', 'pointerdown', 'wheel', 'touchstart']) {
   document.addEventListener(event, scheduleLock, {passive: true})

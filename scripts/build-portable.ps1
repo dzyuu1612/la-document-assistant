@@ -49,6 +49,7 @@ $appFiles = @(
     'package-lock.json',
     'server.mjs',
     'privacy.mjs',
+    'desktop.mjs',
     'extract.mjs',
     'regions.mjs',
     'retrieval.mjs',

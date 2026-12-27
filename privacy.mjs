@@ -15,7 +15,8 @@ export function createCode(code){
  writeFileSync(codePath,protect(code))
  return code
 }
-if(import.meta.main)console.log('Ma mo khoa / Unlock code: '+reveal(readFileSync(codePath)))
+export const readCode=()=>reveal(readFileSync(codePath))
+if(import.meta.main)console.log('Ma mo khoa / Unlock code: '+readCode())
 
 export function authorized(header,code){
  if(!code)return false

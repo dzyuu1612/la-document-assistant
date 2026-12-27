@@ -1,3 +1,4 @@
+import {proof,sessions} from './desktop.mjs'
 import {clarify,guidance} from './clarification.mjs'
 import {headers,authorized,protect,reveal,migrate,createCode,directory,initMeta} from './privacy.mjs'
 import {retrieve} from './retrieval.mjs'
@@ -150,6 +151,8 @@ export async function ask(pages,question,lang,generate=chat){
  }
 }
 export function app(path,{generate=chat,accessCode}={}){
+ if(path!==':memory:'&&!accessCode)accessCode=randomUUID()
+ const auth=sessions(accessCode)
  const db=new DatabaseSync(path)
  db.exec('PRAGMA secure_delete=ON; CREATE TABLE IF NOT EXISTS docs(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT,pages TEXT,count INTEGER)')
  initMeta(db)
@@ -176,8 +179,17 @@ export function app(path,{generate=chat,accessCode}={}){
    throw error
   }
  }
- if(url==='/status'&&method==='GET')return send({app:'Ghim',locked:!!accessCode})
- if(accessCode&&!authorized(req.headers.authorization,accessCode))return send({code:'locked',error:lang==='vi'?'Hãy mở khóa thư viện.':'Unlock the library.'},401)
+ if(url==='/status'&&method==='GET'){
+  const challenge=req.headers['x-ghim-challenge']
+  return send({app:'Ghim',locked:!!accessCode,proof:accessCode&&challenge?proof(accessCode,challenge):undefined})
+ }
+ const bearer=req.headers.authorization
+ if(accessCode&&url==='/api/session'&&method==='POST'){
+  const token=auth.exchange(bearer)
+  return token?send({token}):send({code:'locked'},401)
+ }
+ if(url==='/api/session'&&method==='DELETE')return send({revoked:auth.revoke(bearer)})
+ if(accessCode&&!auth.valid(bearer)&&!authorized(bearer,accessCode))return send({code:'locked',error:lang==='vi'?'Hãy mở khóa thư viện.':'Unlock the library.'},401)
  if(url==='/api/docs'&&method==='GET')return send(db.prepare('SELECT id,name,count FROM docs ORDER BY id DESC').all().map(row=>({...row,name:reveal(row.name)})))
  const match=url.match(/^\/api\/docs\/(\d+)(\/ask)?$/)
  let doc
@@ -225,5 +237,6 @@ export function app(path,{generate=chat,accessCode}={}){
 }
 if(import.meta.main){
  mkdirSync(directory,{recursive:true})
- app(join(directory,'docs.sqlite')).listen(3187,'127.0.0.1',()=>{console.log('http://127.0.0.1:3187')})
+ const accessCode=randomUUID()
+ app(join(directory,'docs.sqlite'),{accessCode}).listen(3187,'127.0.0.1',()=>{createCode(accessCode);console.log('http://127.0.0.1:3187')})
 }

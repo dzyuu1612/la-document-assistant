@@ -24,7 +24,7 @@ async function fixture(t,generate=async()=> 'OK'){
  const ask=(id,question)=>request('/'+id+'/ask',{method:'POST',body:JSON.stringify({question})})
  return {url,request,upload,add,ask}
 }
-test('Disk storage opens directly when no unlock code is configured',async t=>{
+test('Disk storage requires authentication when no unlock code is configured',async t=>{
  const {mkdtempSync,rmSync}=await import('node:fs')
  const {join}=await import('node:path')
  const {tmpdir}=await import('node:os')
@@ -33,8 +33,8 @@ test('Disk storage opens directly when no unlock code is configured',async t=>{
  await once(server,'listening')
  t.after(async ()=>{server.close();await once(server,'close');rmSync(dir,{recursive:true,force:true})})
  const url='http://127.0.0.1:'+server.address().port
- assert.deepEqual(await (await fetch(url+'/status')).json(),{app:'Ghim',locked:false})
- assert.equal((await fetch(url+'/api/docs')).status,200)
+ assert.deepEqual(await (await fetch(url+'/status')).json(),{app:'Ghim',locked:true})
+ assert.equal((await fetch(url+'/api/docs')).status,401)
 })
 test('Login required before listing local documents',async t=>{
  const {url,add,request}=await fixture(t)
@@ -166,4 +166,40 @@ test('Bounded generation and recovery after two concurrent requests',async t=>{
  assert.equal((await first).status,200)
  assert.equal((await second).status,200)
  assert.equal((await ask(id,'Mã phiếu?')).status,200)
+})
+
+import {sessions,ticket,launchUrl} from './desktop.mjs'
+import {createServer} from 'node:http'
+
+test('Desktop verifies server, exchanges once and revokes access',async t=>{
+ const {url}=await fixture(t)
+ await assert.rejects(launchUrl(url,randomUUID()))
+ const link=new URL(await launchUrl(url,code))
+ const launch=link.hash.slice('#launch='.length)
+ const exchange=()=>fetch(url+'/api/session',{method:'POST',headers:{Authorization:'Bearer '+launch}})
+ for(const [method,path] of [['GET',''],['POST',''],['DELETE','/1'],['POST','/1/ask']]){
+  assert.equal((await fetch(url+'/api/docs'+path,{method,headers:{Authorization:'Bearer '+launch}})).status,401)
+ }
+ const {token}=await (await exchange()).json()
+ assert.equal((await exchange()).status,401)
+ const headers={Authorization:'Bearer '+token}
+ assert.equal((await fetch(url+'/api/docs',{headers})).status,200)
+ await fetch(url+'/api/session',{headers,method:'DELETE'})
+ assert.equal((await fetch(url+'/api/docs',{headers})).status,401)
+})
+
+test('Expired or altered launch tickets and idle sessions fail closed',()=>{
+ const now=Date.now(),auth=sessions(code)
+ assert.equal(auth.exchange('Bearer '+ticket(code,now-30000),now),undefined)
+ assert.equal(auth.exchange('Bearer '+ticket(randomUUID(),now),now),undefined)
+ const token=auth.exchange('Bearer '+ticket(code,now),now)
+ assert.ok(token)
+ assert.equal(auth.valid('Bearer '+token,now+900000),false)
+})
+
+test('Unrelated HTTP 200 service cannot trigger desktop launch',async t=>{
+ const server=createServer((req,res)=>res.end(JSON.stringify({app:'Ghim',locked:true}))).listen(0,'127.0.0.1')
+ await once(server,'listening')
+ t.after(()=>server.close())
+ await assert.rejects(launchUrl('http://127.0.0.1:'+server.address().port,code),/Unverified/)
 })

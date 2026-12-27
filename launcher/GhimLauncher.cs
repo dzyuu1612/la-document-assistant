@@ -2,7 +2,6 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
-using System.Net;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -11,7 +10,6 @@ namespace GhimLauncher
     internal static class Program
     {
         private const string AppUrl = "http://127.0.0.1:3187";
-        private const string StatusUrl = "http://127.0.0.1:3187/status";
         private static Process _serverProcess;
         private static NotifyIcon _trayIcon;
         private static string _baseDir;
@@ -130,24 +128,27 @@ namespace GhimLauncher
             }
         }
 
-        private static bool IsServerReady()
+        private static bool IsServerReady() { return GetLaunchUrl() != null; }
+
+        private static string GetLaunchUrl()
         {
             try
             {
-                var req = (HttpWebRequest)WebRequest.Create(StatusUrl);
-                req.Method = "GET";
-                req.Timeout = 1000;
-                req.ReadWriteTimeout = 1000;
-                req.AllowAutoRedirect = false;
-                using (var resp = (HttpWebResponse)req.GetResponse())
+                string node = Path.Combine(_baseDir, "runtime", "node.exe");
+                using (var helper = Process.Start(new ProcessStartInfo {
+                    FileName = File.Exists(node) ? node : "node",
+                    WorkingDirectory = File.Exists(Path.Combine(_baseDir, "app", "desktop.mjs")) ? Path.Combine(_baseDir, "app") : _baseDir,
+                    Arguments = "desktop.mjs", RedirectStandardOutput = true,
+                    UseShellExecute = false, CreateNoWindow = true
+                }))
                 {
-                    return resp.StatusCode == HttpStatusCode.OK;
+                    if (!helper.WaitForExit(4000)) { helper.Kill(); return null; }
+                    string url = helper.StandardOutput.ReadToEnd().Trim();
+                    if (helper.ExitCode == 0 && url.StartsWith(AppUrl + "/#launch=", StringComparison.Ordinal)) return url;
                 }
             }
-            catch
-            {
-                return false;
-            }
+            catch (Exception) { }
+            return null;
         }
 
         private static bool WaitForServer(int timeoutMs)
@@ -167,8 +168,10 @@ namespace GhimLauncher
 
         private static void OpenAppWindow()
         {
+            string launch = GetLaunchUrl();
+            if (launch == null) { MessageBox.Show("Cannot verify Ghim on port 3187."); return; }
             string profileDir = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                Environment.GetEnvironmentVariable("LOCALAPPDATA") ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "DocViet",
                 "app-window"
             );
@@ -190,7 +193,7 @@ namespace GhimLauncher
                         Process.Start(new ProcessStartInfo
                         {
                             FileName = browser,
-                            Arguments = string.Format("--app={0} --user-data-dir=\"{1}\" --window-size=1320,860", AppUrl, profileDir),
+                            Arguments = string.Format("--app={0} --user-data-dir=\"{1}\" --window-size=1320,860", launch, profileDir),
                             UseShellExecute = false
                         });
                         return;
@@ -203,7 +206,7 @@ namespace GhimLauncher
 
             try
             {
-                Process.Start(new ProcessStartInfo { FileName = AppUrl, UseShellExecute = true });
+                Process.Start(new ProcessStartInfo { FileName = launch, UseShellExecute = true });
             }
             catch
             {

@@ -1,5 +1,13 @@
 # Ghim · Kiểm thử Qwen3.5 4B cục bộ
 
+## Kiểm tra bản desktop có xác thực
+
+Chạy `node run140.mjs` với tệp kết quả mới trên bộ 20 trang giả lập. [140 bản ghi Qwen3.5 4B](eval/history/ghim-desktop140.jsonl) có đủ 140 ID riêng biệt, không dùng câu trả lời dự phòng. Cả 140 câu có nguồn đầu tiên đúng trang kỳ vọng và dẫn trang đó trong câu trả lời. Không có dẫn trang nằm ngoài danh sách nguồn. 119 câu giống hệt bản citation-review140, 21 câu thay đổi đã được đối chiếu với rubric. Đúng trang không bảo đảm mọi chi tiết bổ sung đều đúng. Bộ này đã được dùng trong phát triển và không đo độ chính xác trên tài liệu mới.
+
+Chạy `npm test` đạt 196/196, gồm kiểm tra truy cập SQLite, xác minh máy chủ, từ chối vé giả, vé hết hạn, vé đã dùng và thu hồi phiên. Bài chạy 140 câu gọi hàm hỏi đáp trực tiếp. Kiểm tra giao diện và API thực hiện riêng.
+
+## Kết quả các vòng trước
+
 Tải [doi-chieu.html](doi-chieu.html) và mở bằng trình duyệt để lọc theo lỗi, câu hỏi và nguồn. Kết quả gốc nằm trong [eval/history](eval/history). Ghép các tệp JSONL theo khóa id.
 
 | Bộ | Ban đầu | Lần hai | Lần ba | Nhãn đúng trang ban đầu → lần ba |
