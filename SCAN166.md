@@ -30,3 +30,9 @@ node check166.mjs trial --review
 ```
 
 Có thể truyền thư mục chứa PDF sau `trial` ở lệnh chạy. Nếu không, trình chạy tải từ GitHub. Lệnh kiểm tra đối chiếu ID, câu hỏi, model và nhãn trang, in đáp án để người kiểm thử chấm nội dung. Trang phải trùng kỳ vọng và có trong nguồn. Đây là bộ hồi quy đã biết. Không suy rộng kết quả thành độ chính xác trên mọi tài liệu.
+
+## Đo bổ sung
+
+Chạy liền nhau [gói Windows cũ](eval/history/speed-old.jsonl) và [mã phát hành](eval/history/speed-new.jsonl), cùng sáu câu khởi động trên bảng hợp đồng, tiếp theo là bốn scan và 13 câu mới. Đọc số liệu từ loadMs mỗi tệp một lần và lấy trung vị ms của 13 câu đầu tiên trên các bản scan, không dùng repeatMs. Tổng thời gian nhập bốn bản scan giảm từ 68,332 xuống 42,253 giây (38,2%). Trung vị hỏi đáp giảm từ 1.221 xuống 1.018 ms (16,6%). Hai lần đo có kết quả trái chiều, tải máy không được cô lập, chưa thể kết luận có mức tăng cố định cho lần đọc đầu tiên.
+
+[Lượt kiểm tra thứ hai](eval/history/release166-140.jsonl) có một nhãn trang thừa ở câu 83. [Kết quả cuối](eval/history/main166-140.jsonl) chỉ dẫn trang 12 cho câu này. Tất cả số điểm nội dung phía trên lấy từ lượt cuối, không ghép câu với bài đo bổ sung.
