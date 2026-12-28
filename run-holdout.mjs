@@ -19,7 +19,7 @@ async function load({file,lang,sha256,url}){
  const r=await fetch(base,{method:'POST',body:form,headers:{'X-Language':lang}})
  const data=await r.json()
  if(!r.ok)throw Error(data.error)
- return (await fetch(base+'/'+data.id)).json()
+ return {...await (await fetch(base+'/'+data.id)).json(),reused:!!data.reused}
 }
 try{
  for(const file of [...new Set(rows.map(r=>r.file))]){
@@ -29,6 +29,17 @@ try{
   let doc
   try{doc=await load(group[0])}catch(e){failures++;console.log(file,e.message);for(const {id} of group)fs.appendFileSync(dest,JSON.stringify({id,file,error:e.message})+'\n');continue}
   const loadMs=Date.now()-start
+  if(doc.reused)throw Error('Initial upload unexpectedly reused')
+  let reimportMs
+  if(process.env.GHIM_CHECK_REIMPORT==='1'){
+   const again=Date.now()
+   const copy=await load(group[0])
+   reimportMs=Date.now()-again
+   if(JSON.stringify(copy.pages)!==JSON.stringify(doc.pages)||copy.id===doc.id)throw Error('Bad reimport')
+   console.log('Reimport',file,reimportMs,copy.reused)
+   await fetch(base+'/'+copy.id,{method:'DELETE'})
+   if(!copy.reused)reimportMs=undefined
+  }
   console.log(file,doc.pages.map(s=>s.length),Date.now()-start)
   if(process.env.LA_INSPECT_DIR)fs.writeFileSync(join(process.env.LA_INSPECT_DIR,file+'.json'),JSON.stringify(doc.pages))
   for(const {id,q,lang,page} of group){
@@ -43,7 +54,7 @@ try{
    const again=await (await fetch(base+'/'+doc.id+'/ask',{method:'POST',body:JSON.stringify({question:q,lang})})).json()
    const repeatMs=Date.now()-repeat
    if(!again.cached||again.answer!==answer)failures++
-   const row={ms,repeatMs,loadMs,cached:!!again.cached,correctPage,id,file,q,page,model,answer,sourcePages:sources.map(s=>s.page),error}
+   const row={ms,repeatMs,loadMs,reimportMs,cached:!!again.cached,correctPage,id,file,q,page,model,answer,sourcePages:sources.map(s=>s.page),error}
    fs.appendFileSync(dest,JSON.stringify(row)+'\n')
    console.log(id,answer)
   }

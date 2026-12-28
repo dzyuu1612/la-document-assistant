@@ -334,6 +334,13 @@ export function retrieve(pages, question) {
     for (const term of terms) documentFrequency.set(term, (documentFrequency.get(term) || 0) + 1)
     eligible.push({chunk, contentTokens, terms, refs, exactIds, compactIds, exactClauses, exactPhones})
   }
+  // A dotted number by itself can be a clause, a price or a time.
+  // Prefer a matching explicit clause only when one exists in this document.
+  const bare=query.trim()
+  if(/^\d+(?:\.\d+)+$/.test(bare)){
+    const exact=eligible.filter(item=>[...item.refs.clauses].some(ref=>ref.endsWith(':'+bare)))
+    if(exact.length)return exact.slice(0,5).map(item=>item.chunk)
+  }
   const corrections = new Map()
   for (const key of keys) {
     if (key.length < 5 || key.length > 28 || !/^\p{L}+$/u.test(key) || documentFrequency.has(key)) continue

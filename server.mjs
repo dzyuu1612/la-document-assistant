@@ -187,7 +187,7 @@ export async function ask(pages,question,lang,generate=chat){
     ? ' Trả lời ngắn gọn theo đúng hàng và tiêu đề cột. Ghép từng số tiền với đơn vị tương ứng theo thứ tự. Nếu ô và tiêu đề không ghi đơn vị, chỉ ghi số.'
     : ' Answer briefly using the matching row and column headers. Pair each amount with its currency in order. Keep procurement methods separate from supplier names. If the row and its heading give no units, report just the number without guessing units.'
   }
-  instructions+=lang==='vi'
+  if(sources.some(s=>s.text.length>=700 || s.text.includes(' | ')))instructions+=lang==='vi'
    ? ' Trả lời trực tiếp phần được hỏi. Không tự thêm tên gọi hoặc điền chỗ trống trong văn bản.'
    : ' Answer directly, without restating the question or adding unsupported details.'
   const deadline=lang==='vi' && !/(?:^|\s)(?:và|hoặc|rồi)(?:\s|$)/iu.test(natural)
@@ -195,15 +195,22 @@ export async function ask(pages,question,lang,generate=chat){
   if(deadline){
    instructions+=' Câu hỏi chỉ cần mốc thời gian. Chỉ ghi cụm thời gian gồm từ chỉ giới hạn, ngày, tháng, năm và dẫn trang. Không nhắc lại tên đề xuất hay chủ thể.'
   }
-  const payload=JSON.stringify({question:natural,sources})
+  // Reuse the document prefix across successive questions on one page.
+  const singlePage=sources.length===1
+  const payload=JSON.stringify(singlePage && sources[0].text.length>=700
+   ? {sources,question:natural} : {question:natural,sources})
   let answer=await generate(instructions,payload)
   const availablePages=new Set(sources.map(source=>source.page))
   const primary=sources[0].page
   const citation=lang==='vi'?'[trang '+primary+']':'[page '+primary+']'
   const originalPages=citedPages(answer,availablePages)
+  // Recheck a single lead-time question when the model combines deadlines
+  // from unrelated pages. Keep comparison questions multi-source.
+  const oneDeadline=/(?:trước|sau) (?:mấy|bao nhiêu) (?:ngày|giờ)|how many (?:days|hours) (?:before|after)/iu.test(natural)
+   && !/(?:^|\s)(?:và|hoặc|cả|so sánh|and|or|compare|both)(?:\s|$)/iu.test(natural)
   if(availablePages.size===1&&!originalPages.size){
    answer+=' '+citation
-  }else if(!originalPages.has(primary)){
+  }else if(!originalPages.has(primary)||(oneDeadline&&originalPages.size>1)){
    // Ground any replacement in one page so an omitted label can be restored.
    const reviewSources=sources.filter(source=>source.page===primary)
    const reviewPages=new Set([primary])
@@ -231,6 +238,13 @@ export function app(path,{generate=chat,accessCode}={}){
  if(path!==':memory:'&&!accessCode)accessCode=randomUUID()
  const auth=sessions(accessCode)
  const cache=answerCache()
+ // Session-scoped fingerprints point to existing encrypted rows only.
+ const imports=new Map()
+ let generation=0
+ function forgetImports(id){
+  generation++
+  for(const [key,value] of imports)if(id===undefined||value===id)imports.delete(key)
+ }
  const db=new DatabaseSync(path)
  db.exec('PRAGMA secure_delete=ON; CREATE TABLE IF NOT EXISTS docs(id INTEGER PRIMARY KEY AUTOINCREMENT,name TEXT,pages TEXT,count INTEGER)')
  initMeta(db)
@@ -268,7 +282,7 @@ export function app(path,{generate=chat,accessCode}={}){
  }
  if(url==='/api/session'&&method==='DELETE'){
   const revoked=auth.revoke(bearer)
-  if(revoked||authorized(bearer,accessCode))cache.clear()
+  if(revoked||authorized(bearer,accessCode)){cache.clear();forgetImports()}
   return send({revoked})
  }
  if(accessCode&&!auth.valid(bearer)&&!authorized(bearer,accessCode))return send({code:'locked',error:lang==='vi'?'Hãy mở khóa thư viện.':'Unlock the library.'},401)
@@ -278,7 +292,7 @@ export function app(path,{generate=chat,accessCode}={}){
  if(match){
  doc=db.prepare('SELECT * FROM docs WHERE id=?').get(match[1])
  if(!doc)return fail('missing',404)
- if(!match[2]&&method==='DELETE'){db.prepare('DELETE FROM docs WHERE id=?').run(doc.id);cache.clear(doc.id);return send({})}
+ if(!match[2]&&method==='DELETE'){db.prepare('DELETE FROM docs WHERE id=?').run(doc.id);cache.clear(doc.id);forgetImports(doc.id);return send({})}
  doc.name=reveal(doc.name);doc.pages=JSON.parse(reveal(doc.pages))
  if(!match[2]&&method==='GET')return send(doc)
  }
@@ -308,18 +322,36 @@ export function app(path,{generate=chat,accessCode}={}){
  const form=await new Response(body,{headers:{'Content-Type':req.headers['content-type']}}).formData()
  const file=form.get('file')
  if(!file?.name||!file.size||file.size>15*1024*1024)return fail('file',400)
- let pages
- try{pages=await extract(file.name,Buffer.from(await file.arrayBuffer()),(image,kind)=>vision(image,generate,kind))}
+ const bytes=Buffer.from(await file.arrayBuffer())
+ const version=generation
+ const fingerprint=/\.pdf$/i.test(file.name)?createHash('sha256').update(JSON.stringify([bearer,model])).update(bytes).digest('hex'):null
+ const previous=fingerprint&&imports.get(fingerprint)
+ if(previous){
+  const copy=db.prepare('INSERT INTO docs(name,pages,count) SELECT ?,pages,count FROM docs WHERE id=?').run(protect(file.name),previous)
+  if(copy.changes){
+   imports.set(fingerprint,copy.lastInsertRowid)
+   return send({id:copy.lastInsertRowid,reused:true},201)
+  }
+ }
+ let pages,usedVision=false
+ try{pages=await extract(file.name,bytes,(image,kind)=>{
+  usedVision=true
+  return vision(image,generate,kind)
+ })}
  catch(error){
   if(error instanceof ExtractionError)return send({error:lang==='en'?error.english:error.message,code:error.code},422)
   return fail('extract',422)
  }
  const result=db.prepare('INSERT INTO docs(name,pages,count) VALUES(?,?,?)').run(protect(file.name),protect(JSON.stringify(pages)),pages.length)
+ if(usedVision&&fingerprint&&version===generation&&pages.every(p=>p.trim()&&!p.includes('Image OCR unavailable'))){
+  if(imports.size>=32)imports.delete(imports.keys().next().value)
+  imports.set(fingerprint,result.lastInsertRowid)
+ }
  send({id:result.lastInsertRowid},201)
  }finally{active--}
  }catch{fail('invalid',400)}
  })
- server.on('close',()=>{cache.clear();db.close()})
+ server.on('close',()=>{cache.clear();forgetImports();db.close()})
  return server
 }
 if(import.meta.main){

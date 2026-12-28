@@ -113,3 +113,65 @@ test('A single deadline is quoted only when supported by its cited source',async
  const answer='Không rõ có phải trước ngày 16 tháng 8 năm 2027 [trang 1].'
  assert.equal((await ask([page],q,'vi',async()=>answer)).answer,answer)
 })
+
+test('Thin scan gets one full-size retry and keeps the more complete reading',async()=>{
+ const widths=[]
+ const pages=await extract('scan.pdf',await fixture('scan'),async image=>{
+  widths.push(image.readUInt32BE(16))
+  return widths.length===1?'Title':'Title and details'
+ })
+ assert.equal(pages[0],'Title and details')
+ assert.equal(widths.length,2)
+ assert.ok(widths[1]>widths[0])
+})
+
+test('Scan reimport copies encrypted rows only within one live session',async t=>{
+ const {app}=await import('./server.mjs')
+ const {ticket}=await import('./desktop.mjs')
+ const {once}=await import('node:events')
+ let calls=0
+ const server=app(':memory:',{accessCode:'test',generate:async()=>{calls++;return 'An OCR paragraph with enough text to avoid the full resolution retry.'}}).listen(0,'127.0.0.1')
+ await once(server,'listening')
+ t.after(()=>server.close())
+ const base='http://127.0.0.1:'+server.address().port+'/api/'
+ const headers=async()=>({Authorization:'Bearer '+(await (await fetch(base+'session',{method:'POST',headers:{Authorization:'Bearer '+ticket('test')}})).json()).token})
+ const a=await headers(),b=await headers()
+ const pdf=await fixture('scan')
+ async function upload(headers,name){
+  const body=new FormData()
+  body.append('file',new Blob([pdf]),name)
+  const r=await fetch(base+'docs',{method:'POST',headers,body})
+  assert.equal(r.status,201)
+  return r.json()
+ }
+ const first=await upload(a,'one.pdf')
+ const copy=await upload(a,'two.pdf')
+ assert.equal(copy.reused,true)
+ assert.notEqual(first.id,copy.id)
+ assert.equal(calls,1)
+ await fetch(base+'docs/'+copy.id,{method:'DELETE',headers:a})
+ await upload(a,'three.pdf')
+ assert.equal(calls,2)
+ await upload(b,'other.pdf')
+ assert.equal(calls,3)
+})
+
+test('A bare clause number prefers a labelled section over an unrelated clock time',()=>{
+ const docs=['Desk opens at 08:30.', 'Điều 8.3. Refunds.', 'Điều 8.30. Exchange policy.']
+ assert.deepEqual(retrieve(docs,'8.30').map(r=>r.page),[3])
+ assert.equal(retrieve(['Price 8.30 USD'],'8.30')[0].page,1)
+})
+
+test('A lead time for one topic is rechecked without the unrelated deadline',async()=>{
+ const pages=['Phép năm. Đơn xin nghỉ phải gửi trước 03 ngày làm việc.',
+  'Tạm ứng công tác. Gửi trước 2 ngày làm việc.']
+ let calls=0
+ const result=await ask(pages,'Annual leave gửi request trước mấy ngày?','vi',async(_,payload)=>{
+  calls++
+  if(calls===1)return 'Phép năm trước 03 ngày [trang 1]. Tạm ứng trước 2 ngày [trang 2].'
+  assert.deepEqual(JSON.parse(payload).sources.map(s=>s.page),[1])
+  return 'Trước 03 ngày làm việc [trang 1].'
+ })
+ assert.equal(calls,2)
+ assert.equal(result.answer,'Trước 03 ngày làm việc [trang 1].')
+})

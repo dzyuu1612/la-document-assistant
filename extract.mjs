@@ -59,11 +59,19 @@ async function pdf(buffer, vision) {
           'Tối đa 20 trang cần nhận dạng ảnh mỗi lần. Hãy chia nhỏ PDF.',
           'Split the PDF into files with at most 20 pages needing OCR.')
         if(!text){
-          const image=await renderRegion(page,null,2100)
-          text=(await vision(image,'scan')).trim()
+          // Render near the model's visual patch budget. Retry the original
+          // scale for thin readings, without discarding the first reading.
+          const {width,height}=page.getViewport({scale:1})
+          const aspect=Math.max(width,height)/Math.min(width,height)
+          const limit=Math.min(2100,Math.ceil(Math.sqrt(1152*aspect))*32)
+          text=(await vision(await renderRegion(page,null,limit),'scan')).trim()
+          if(limit<2100 && text.length<48){
+            const retry=(await vision(await renderRegion(page,null,2100),'scan')).trim()
+            if(retry.length>text.length)text=retry
+          }
           // Official numbers may be handwritten. Re-read the header at a larger scale.
           const number=/^Số\s*:\s*([^\n/]{1,16})\/([^\s]{2,24})/imu.exec(text.slice(0,420))
-          if(number){
+          if(number && number[1].trim()){
             const {width,height}=page.getViewport({scale:1})
             const crop=await renderRegion(page,{x:0,y:0,w:width*0.63,h:height*0.26},1540)
             try{

@@ -6,7 +6,7 @@ Ghim đọc tài liệu trên máy Windows, tìm đoạn liên quan và trả l�
 
 ## Bản Windows x64 chạy trực tiếp
 
-[Tải Ghim-Windows-x64.zip](https://github.com/dzyuu1612/la-document-assistant/raw/refs/heads/perf/ghim-pdf-holdout/downloads/Ghim-Windows-x64.zip) · [Kết quả chạy 140 câu](eval/history/ghim-desktop140.jsonl)
+[Tải Ghim-Windows-x64.zip](https://github.com/dzyuu1612/la-document-assistant/raw/refs/heads/main/downloads/Ghim-Windows-x64.zip) · [Kiểm tra 166 câu và tốc độ OCR](SCAN166.md)
 
 Giải nén toàn bộ ZIP vào thư mục mới và mở **Ghim.exe**. Giữ nguyên hai thư mục **app** và **runtime** bên cạnh chương trình. Nếu chưa có mô hình, chạy **Cai-AI-Qwen.cmd** theo hướng dẫn trong gói. Thoát bản Ghim cũ từ khay hệ thống trước khi mở bản này. Các bản chạy cùng tài khoản Windows dùng chung thư viện mặc định.
 
@@ -20,7 +20,7 @@ Giải nén toàn bộ ZIP vào thư mục mới và mở **Ghim.exe**. Giữ ng
    ```powershell
    node --version
    ollama pull qwen3.5:4b
-   git clone --branch perf/ghim-pdf-holdout https://github.com/dzyuu1612/la-document-assistant.git
+   git clone --branch main https://github.com/dzyuu1612/la-document-assistant.git
    Set-Location la-document-assistant
    ```
 
@@ -29,6 +29,10 @@ Giải nén toàn bộ ZIP vào thư mục mới và mở **Ghim.exe**. Giữ ng
 Để xem log khởi động trực tiếp, chạy `npm ci` rồi `npm start`. Dùng `Ctrl+C` tại cửa sổ đang chạy `npm start` để dừng máy chủ.
 
 Khi GPU thiếu bộ nhớ, có thể đặt `$env:GHIM_CPU="1"` trong PowerShell rồi chạy `.\Ghim.exe` sau khi thoát máy chủ cũ. Chế độ này chậm hơn và cần RAM trống.
+
+### Đọc nhanh bản scan
+
+Ghim dựng trang theo kích thước phù hợp với model, thử lại ở độ phân giải lớn khi nhận dạng dưới 48 ký tự và giữ kết quả dài hơn. Khi nhập lại đúng nội dung PDF trong cùng phiên, ứng dụng có thể dùng lại bản trích xuất được mã hóa để tạo một bản ghi độc lập. Tối đa 32 dấu vân tay tạm thời được giữ trong bộ nhớ. Khóa phiên hoặc khởi động lại máy chủ nếu cần đọc lại hoàn toàn bằng OCR. Hãy so sánh tên riêng và chữ viết tay với bản gốc.
 
 ## Dùng tài liệu mẫu và tệp cá nhân
 
@@ -110,6 +114,8 @@ npm run variants
 Chạy lần lượt các lệnh sau khi đã tải Qwen3.5 4B. Cả hai lệnh dành cổng `13188` cho mô hình đánh giá. Dùng tên đầu ra mới cho từng lượt để dễ đối chiếu.
 
 ```powershell
+node run166.mjs trial
+node check166.mjs trial --review
 npm run real140 -- answers-140.jsonl
 npm run realpdf -- answers-pdf.jsonl
 ```
