@@ -16,7 +16,7 @@ for(const [i,file] of files.entries()){
  assert.equal(rows.length,i?26:140)
  assert.equal(ids.size,rows.length)
  for(const r of rows){
-  assert.equal(r.model,'qwen3.5:4b')
+  assert.equal(r.model,(process.env.DOC_MODEL||'qwen3.5:4b'))
   const cited=[...r.answer.matchAll(/\[(?:page|trang)\s+(\d+)\]/giu)].map(m=>Number(m[1]))
   if(!cited.includes(r.page)||cited.some(p=>p!==r.page||!r.sourcePages.includes(p))){
    console.log('Check citation',file,r.id,cited)

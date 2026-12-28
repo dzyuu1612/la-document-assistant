@@ -1,6 +1,7 @@
 import {createHmac,randomUUID} from 'node:crypto'
 import {authorized,readCode} from './privacy.mjs'
 
+export const appPort=process.env.GHIM_ISOLATED==='1'?3188:3187
 export function proof(code,challenge){
  return createHmac('sha256',code).update('ghim-server:'+challenge).digest('hex')
 }
@@ -49,7 +50,7 @@ export async function launchUrl(base,code){
 }
 if(import.meta.main){
  try{
-  const url=await launchUrl('http://127.0.0.1:3187',readCode())
+  const url=await launchUrl('http://127.0.0.1:'+appPort,readCode())
   if(!process.argv.includes('--check'))console.log(url)
  }catch{process.exitCode=1}
 }

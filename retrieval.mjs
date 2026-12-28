@@ -22,6 +22,7 @@ const informal = new Map(Object.entries({
 
 // Phrase aliases cover recurring business and policy concepts in both languages.
 const groups = [
+  ['doanh thu','revenue','sales'],
   ['moi tuan','hang tuan','moi tuan le','per week','weekly','each week'],
   ['nop ho so','nhan ho so','gui ho so','gui cv','nop cv','resume','cv','job application'],
   ['tuoi','tre em','age','years old','children','child'],
@@ -300,7 +301,10 @@ function chunksOf(pages, structured, tableNumber) {
 }
 
 export function retrieve(pages, question) {
-  const query = fold(question)
+  const raw = fold(question)
+  const financial = /\b(?:revenue|sales|profit|doanh thu|loi nhuan)\b/.test(raw)
+  const quarters = text => financial ? text.replace(/\bq([1-4])\b/g,'quy $1') : text
+  const query = quarters(raw)
     .replace(/\b(\d{1,2})t\b(?=.*\b(?:ve|be|tre|tuoi|mien phi)\b)/g,'$1 tuoi')
     .replace(/\b(?:nhiu|nhieu|bn) xien\b/g,'tong tien')
     .replace(/\b(?:o q|quan so) (?=may|nao|\d)/g,'o quan ')
@@ -320,7 +324,7 @@ export function retrieve(pages, question) {
   const eligible = []
   const wantedCompacts = new Set([...wanted.ids].map(compact))
   for (const chunk of chunks) {
-    const normalized = fold(chunk.text)
+    const normalized = quarters(fold(chunk.text))
     const refs = references(normalized)
     const exactIds = overlap(wanted.ids, refs.ids)
     const compactIds = overlap(wantedCompacts, new Set([...refs.ids].map(compact)))

@@ -1,12 +1,22 @@
 # Ghim · Trợ lý tài liệu Việt–Anh
 
-Ghim đọc tài liệu trên máy Windows, tìm đoạn liên quan và trả lời kèm số trang để bạn đối chiếu. Dùng Ghim để tra mã hồ sơ, hỏi điều khoản, tìm hạn thanh toán hoặc đọc số liệu trong PDF. Ứng dụng chạy mô hình Qwen3.5 4B cục bộ và dùng SQLite cho thư viện cá nhân.
+Ghim đọc tài liệu trên máy Windows, tìm đoạn liên quan và trả lời kèm số trang để bạn đối chiếu. Dùng Ghim để tra mã hồ sơ, hỏi điều khoản, tìm hạn thanh toán hoặc đọc số liệu trong PDF. Ứng dụng chạy Qwen3.5 4B hoặc 2B cục bộ và dùng SQLite cho thư viện cá nhân.
 
 [Tài liệu luồng xử lý (Word)](docs/Luong-xu-ly-La.docx) · [Báo cáo kiểm thử](REPORT.md) · [Đối chiếu 156 câu trả lời](doi-chieu.html) · [English quick start](#english-quick-start)
 
 ## Bản Windows x64 chạy trực tiếp
 
-[Tải Ghim-Windows-x64.zip](https://github.com/dzyuu1612/la-document-assistant/raw/refs/heads/main/downloads/Ghim-Windows-x64.zip) · [Kiểm tra 166 câu và tốc độ OCR](SCAN166.md)
+Ghim ưu tiên Chrome, sau đó mới thử Edge với hồ sơ trình duyệt riêng. Cửa sổ ứng dụng giới hạn truy cập mạng bằng tùy chọn dòng lệnh. Edge vẫn từng mở kết nối HTTPS nền khi thử nghiệm. Nếu quy định yêu cầu cách ly mạng, hãy ngắt mạng hoặc dùng chính sách chặn kết nối ra ngoài do bộ phận CNTT quản lý. Không chia sẻ tài khoản Windows với người không có quyền đọc thư viện.
+
+[Đối chiếu 2B và 4B trên 166 câu, tốc độ và giới hạn bảo mật](COMPARE166.md)
+
+- **Ghim.exe** mở trực tiếp bằng phiên tự động. Khi khóa hoặc hết phiên, mở lại biểu tượng Ghim. Giao diện không có ô nhập mã. Mở URL trần sẽ không cấp quyền.
+- **Mo-Ghim-2B.cmd** mở bản nhẹ sau khi thoát Ghim từ khay hệ thống. Cần Ollama để tải model 2B lần đầu. Mở Ghim.exe để quay lại 4B mặc định.
+- **Tra nhanh** hiển thị đoạn liên quan và trang. **Hỏi AI** cho xem nguồn gợi ý trước khi có câu trả lời. Ảnh và trang scan vẫn cần OCR khi nhập. Với biểu đồ cũ, nhập lại bản sao nếu cần nhận dạng lại. Kiểm tra số liệu trên bản gốc.
+- AI nạp trước khi mở thư viện. Đặt GHIM_PRELOAD=0 nếu muốn tiết kiệm bộ nhớ khi chỉ tìm văn bản. GHIM_ISOLATED=1 mở thư viện thử Ghim-Sandbox riêng trên 127.0.0.1, cổng 3188 và 13189. Hồ sơ này vẫn dùng cùng tài khoản Windows.
+
+
+[Tải Ghim-Windows-x64.zip](https://github.com/dzyuu1612/la-document-assistant/raw/refs/heads/perf/local-fast-mode/downloads/Ghim-Windows-x64.zip) · [Kiểm tra 166 câu và tốc độ OCR](SCAN166.md)
 
 Giải nén toàn bộ ZIP vào thư mục mới và mở **Ghim.exe**. Giữ nguyên hai thư mục **app** và **runtime** bên cạnh chương trình. Nếu chưa có mô hình, chạy **Cai-AI-Qwen.cmd** theo hướng dẫn trong gói. Thoát bản Ghim cũ từ khay hệ thống trước khi mở bản này. Các bản chạy cùng tài khoản Windows dùng chung thư viện mặc định.
 
@@ -48,7 +58,7 @@ Mỗi câu hỏi xử lý độc lập trên tài liệu đang chọn. Với DOC
 
 ```mermaid
 flowchart TD
-    U[Trình duyệt · giao diện VI và EN] --> A[API Node.js · kiểm tra yêu cầu và mã mở khóa]
+    U[Trình duyệt · giao diện VI và EN] --> A[API Node.js · kiểm tra quyền truy cập]
     A -->|Nhập tệp| X{Đọc theo định dạng}
     X -->|PDF có lớp chữ| P[PDF.js đọc từng trang]
     X -->|PDF scan hoặc ảnh| O[Qwen nhận dạng chữ từ ảnh]
@@ -77,7 +87,7 @@ flowchart TD
 | Tệp | Vai trò |
 | --- | --- |
 | `Chay.cmd`, `index.html`, `client.js`, `style.css` | Khởi động trên Windows và giao diện song ngữ |
-| `server.mjs`, `privacy.mjs` | API, SQLite, mã mở khóa, DPAPI và lời gọi model cục bộ |
+| `server.mjs`, `privacy.mjs` | API, SQLite, xác thực phiên, DPAPI và lời gọi model cục bộ |
 | `extract.mjs`, `regions.mjs` | Trích xuất văn bản, kết xuất ảnh và chọn vùng OCR |
 | `retrieval.mjs`, `clarification.mjs` | Chia đoạn, xếp hạng nguồn và diễn giải câu hỏi |
 | `corpus.mjs`, `rubric.json`, `pdf-questions.json` | Câu hỏi, tiêu chí chấm và nguồn PDF kiểm thử |
@@ -136,7 +146,7 @@ Sau một lần chỉnh diễn giải nữa, 5 câu lỗi của lượt 140 câu
 | --- | --- |
 | Không chạy được `node`, `npm` hoặc `ollama` | Mở PowerShell mới, kiểm tra `node --version` và `ollama --version`. Cài Node.js 24 x64 cho gói native trên Windows. |
 | `Chay.cmd` báo `Server not ready` | Đợi vài giây và chạy lại. Dùng `npm start` để xem log, và kiểm tra xem cổng 3187 đang do bản Ghim khác sử dụng hay không. |
-| Mã mở khóa không còn hợp lệ | Mở lại `Ghim.exe` hoặc `Chay.cmd` để tạo phiên mới. Sử dụng cùng tài khoản Windows đã khởi động ứng dụng. |
+| Phiên không còn hợp lệ | Mở lại `Ghim.exe` hoặc `Chay.cmd` để tạo phiên mới. Sử dụng cùng tài khoản Windows đã khởi động ứng dụng. |
 | Có đoạn nguồn nhưng model chưa trả lời | Kiểm tra `ollama list` có `qwen3.5:4b`. Chờ model tải lần đầu. Đảm bảo bản cài có `node_modules/@cherrystudio/llama-server-win32-x64/llama-server.exe`. |
 | Dùng thư mục model khác | Đặt `$env:OLLAMA_MODELS` tới thư mục có `manifests` và `blobs` trước khi chạy `npm start`. Mặc định Ghim đọc thư mục `.ollama/models` trong hồ sơ người dùng. Model mặc định đọc cả trọng số và projector từ manifest. |
 | OCR thiếu trang, bảng hoặc số liệu | Thử ảnh rõ hơn hoặc chia PDF theo giới hạn. Tải lại tài liệu đã nhập bằng bản cũ để chạy bộ trích xuất hiện tại. |

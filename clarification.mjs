@@ -1,6 +1,7 @@
 const ordinals=['','nhất','hai','ba','tư','năm','sáu','bảy','tám','chín','mười']
 export function clarify(q){
  return q.normalize('NFKC')
+  .replace(/có được (?:đến|tới) (?:sau giờ bắt đầu|muộn|trễ) không[?!. ]*$/iu,'người tham dự có được đến trễ không? Phải có mặt trước giờ bắt đầu bao lâu?')
   .replace(/mình ên/giu,'một mình')
   .replace(/^Có bị giới hạn khi (.+) không\??$/iu,'Giới hạn nào áp dụng (nếu có) khi $1?')
   .replace(/\b(?:ship|giao hàng) thường\b/giu,'giao hàng tiêu chuẩn')

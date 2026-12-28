@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" translate="no" spellcheck="false">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -71,7 +71,7 @@
   </header>
 
   <section id="gate" class="gate" hidden aria-labelledby="gate-title">
-    <form id="unlock" class="gate-card">
+    <div id="unlock" class="gate-card">
       <div class="gate-brand">
         <span class="brand-mark" aria-hidden="true">
           <svg width="22" height="22"><use href="#i-brand"/></svg>
@@ -80,18 +80,10 @@
       </div>
       <div class="gate-copy">
         <h1 id="gate-title" data-copy="unlock">Mở khóa thư viện</h1>
-        <p data-copy="unlockHelp">Chạy Chay.cmd trong thư mục Ghim và dán mã từ cửa sổ lệnh. Mã thay đổi khi máy chủ khởi động lại.</p>
+        <p data-copy="unlockHelp">Mở lại Ghim.exe để vào thư viện.</p>
       </div>
-      <div class="pass-field">
-        <input id="pass" type="password" autocomplete="current-password" required maxlength="64" data-label="code" data-placeholder="code">
-        <button id="toggle-pass" type="button" class="pass-toggle" aria-pressed="false" data-label="showCode" data-title="showCode">
-          <svg class="icon-eye" width="16" height="16" aria-hidden="true"><use href="#i-eye"/></svg>
-          <svg class="icon-eye-off" width="16" height="16" aria-hidden="true"><use href="#i-eye-off"/></svg>
-        </button>
-      </div>
-      <button id="unlock-submit" type="submit" class="button primary gate-submit" data-copy="open">Mở thư viện</button>
       <p role="alert" id="notice" class="gate-notice"></p>
-    </form>
+    </div>
   </section>
 
   <main id="main-content" class="workspace" hidden tabindex="-1">
@@ -172,8 +164,11 @@
           <div id="chat" class="chat" role="log" aria-live="polite" data-label="assistant"></div>
           <form id="ask-form" class="composer-wrap">
             <div class="composer">
-              <textarea id="question" rows="2" required maxlength="1500" data-label="question" data-placeholder="question" placeholder="Đặt câu hỏi về tài liệu…"></textarea>
-              <button class="button primary compact" id="send" type="submit" data-copy="send">Gửi</button>
+              <textarea spellcheck="false" autocomplete="off" id="question" rows="2" required maxlength="1500" data-label="question" data-placeholder="question" placeholder="Đặt câu hỏi về tài liệu…"></textarea>
+              <div class="ask-actions">
+                <button class="button compact" type="submit" id="lookup" data-copy="lookup">Tra nhanh</button>
+                <button class="button primary compact" id="send" type="submit" data-copy="send">Hỏi AI</button>
+              </div>
             </div>
           </form>
         </section>

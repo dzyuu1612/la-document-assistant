@@ -9,7 +9,8 @@ namespace GhimLauncher
 {
     internal static class Program
     {
-        private const string AppUrl = "http://127.0.0.1:3187";
+        private static readonly bool Isolated = Environment.GetEnvironmentVariable("GHIM_ISOLATED") == "1";
+        private static readonly string AppUrl = Isolated ? "http://127.0.0.1:3188" : "http://127.0.0.1:3187";
         private static Process _serverProcess;
         private static NotifyIcon _trayIcon;
         private static string _baseDir;
@@ -23,7 +24,7 @@ namespace GhimLauncher
             _baseDir = AppDomain.CurrentDomain.BaseDirectory;
 
             bool createdNew;
-            using (var mutex = new Mutex(true, "Local\\GhimDocumentAssistant_SingleInstance", out createdNew))
+            using (var mutex = new Mutex(true, "Local\\GhimDocumentAssistant_SingleInstance" + (Isolated ? "_Sandbox" : ""), out createdNew))
             {
                 if (!createdNew)
                 {
@@ -172,16 +173,16 @@ namespace GhimLauncher
             if (launch == null) { MessageBox.Show("Cannot verify Ghim on port 3187."); return; }
             string profileDir = Path.Combine(
                 Environment.GetEnvironmentVariable("LOCALAPPDATA") ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "DocViet",
-                "app-window"
+                Isolated ? "Ghim-Sandbox" : "DocViet",
+                "app-window-private"
             );
 
             string[] browserCandidates =
             {
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft", "Edge", "Application", "msedge.exe"),
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Microsoft", "Edge", "Application", "msedge.exe"),
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Google", "Chrome", "Application", "chrome.exe"),
-                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Google", "Chrome", "Application", "chrome.exe")
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Google", "Chrome", "Application", "chrome.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft", "Edge", "Application", "msedge.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Microsoft", "Edge", "Application", "msedge.exe")
             };
 
             foreach (string browser in browserCandidates)
@@ -193,7 +194,7 @@ namespace GhimLauncher
                         Process.Start(new ProcessStartInfo
                         {
                             FileName = browser,
-                            Arguments = string.Format("--app={0} --user-data-dir=\"{1}\" --window-size=1320,860", launch, profileDir),
+                            Arguments = string.Format("--app={0} --user-data-dir=\"{1}\" --window-size=1320,860 --proxy-server=http://ghim-blocked.invalid:80 --proxy-bypass-list=127.0.0.1 --host-resolver-rules=\"MAP * ~NOTFOUND, EXCLUDE 127.0.0.1\" --disable-quic --disable-component-update --no-default-browser-check --disable-background-networking --disable-sync --disable-extensions --no-first-run --disable-features=Translate,msEdgeFirstRunExperience", launch, profileDir),
                             UseShellExecute = false
                         });
                         return;
@@ -204,13 +205,7 @@ namespace GhimLauncher
                 }
             }
 
-            try
-            {
-                Process.Start(new ProcessStartInfo { FileName = launch, UseShellExecute = true });
-            }
-            catch
-            {
-            }
+            MessageBox.Show("Ghim requires Microsoft Edge or Google Chrome for its local window.");
         }
 
         private static void LaunchModelInstaller()

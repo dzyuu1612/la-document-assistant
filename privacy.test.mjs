@@ -233,3 +233,34 @@ test('Failed model answers are not cached',async t=>{
  assert.equal((await (await ask(id,'Mã phiếu?')).json()).model,'qwen3.5:4b')
  assert.equal(calls,2)
 })
+
+test('Quick lookup requires access, preserves pages and skips inference',async t=>{
+ const {url,add,request}=await fixture(t,async()=>assert.fail('Unexpected model call'))
+ const id=await add('Doanh thu năm 2025. Quý 3 đạt 142 triệu đồng.')
+ const opts={method:'POST',body:JSON.stringify({mode:'lookup',question:'What was revenue for Q3?'})}
+ for(const path of ['/warm','/'+id+'/ask']){
+  assert.equal((await fetch(url+'/api/docs'+path,opts)).status,401)
+ }
+ const result=await (await request('/'+id+'/ask',opts)).json()
+ assert.equal(result.lookup,true)
+ assert.equal(result.sources[0].page,1)
+ assert.match(result.sources[0].text,/142/)
+ assert.equal(result.answer,undefined)
+})
+
+test('A duration cap is quoted only when the cited text and model agree',async()=>{
+ const {ask}=await import('./server.mjs')
+ const q='Nghỉ bù được chuyển tối đa bao nhiêu ngày?'
+ const source='Đăng ký trước 03 ngày. Nghỉ bù được chuyển tối đa 07 ngày.'
+ const generated='Nghỉ bù được chuyển tối đa 07 ngày nếu đăng ký trước 03 ngày [trang 1].'
+ const invoke=(text,answer=generated)=>ask([text],q,'vi',async()=>answer)
+ assert.equal((await invoke(source)).answer,'“Nghỉ bù được chuyển tối đa 07 ngày.” [trang 1]')
+ assert.equal((await invoke(source+' Nghỉ khác tối đa 08 ngày.')).answer,generated)
+ assert.equal((await invoke(source.replace('07','09'))).answer,generated)
+})
+test('The locked desktop page never requests a manual secret',async t=>{
+ const {url}=await fixture(t)
+ const page=await (await fetch(url)).text()
+ assert.doesNotMatch(page,/type="password"|id="pass"|id="unlock-submit"/)
+ assert.match(page,/Ghim\.exe/)
+})

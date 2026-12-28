@@ -81,6 +81,7 @@ if ($LASTEXITCODE -ge 8) { throw "robocopy failed with exit code $LASTEXITCODE" 
 
 # 6. Copy 1-click AI installer & quick guide
 Copy-Item -LiteralPath (Join-Path $repoRoot 'launcher\Cai-AI-Qwen.cmd') -Destination (Join-Path $OutDir 'Cai-AI-Qwen.cmd') -Force
+Copy-Item -LiteralPath (Join-Path $repoRoot 'launcher\Mo-Ghim-2B.cmd') -Destination (Join-Path $OutDir 'Mo-Ghim-2B.cmd') -Force
 
 $quickGuide = @'
 ========================================================================
@@ -100,12 +101,15 @@ GHIM - TRO LY TAI LIEU CUC BO (PHIEN BAN CHAY TRUC TIEP WINDOWS x64)
    - De AI Qwen3.5 4B tu viet cau tra loi kem dan trang [trang N] va OCR anh scan:
      Nhap dup tep: Cai-AI-Qwen.cmd
      (Lenh se tu cai Ollama neu may chua co va tai mo hinh qwen3.5:4b ~3-4 GB).
-   - Sau khi tai xong 1 lan, tu do ve sau Ghim chay hoan toan ngoai tuyen.
+   - De thu ban 2B, chon Thoat Ghim o khay he thong roi mo Mo-Ghim-2B.cmd.
+   - Tra nhanh tim nguon ma khong can hoi AI. Tep scan van can OCR truoc.
+   - Mo lai Ghim.exe de vao thu vien neu phien het han. Khong nhap ma.
+   - Sau khi tai du model, co the dung khi ngat Internet.
 
 3. LUU TRU & BAO MAT
    - Thu vien cua ban luu cuc bo tai: %LOCALAPPDATA%\DocViet\docs.sqlite
    - Ten tep va noi dung trich xuat duoc ma hoa bang Windows DPAPI theo tai khoan
-     Windows dang dang nhap. Khong gui tai lieu ra ben ngoai.
+     Windows dang dang nhap. Nguoi dung cung tai khoan Windows co the mo thu vien.
 ========================================================================
 '@
 [System.IO.File]::WriteAllText((Join-Path $OutDir 'HUONG-DAN-NHANH.txt'), $quickGuide, [System.Text.UTF8Encoding]::new($false))

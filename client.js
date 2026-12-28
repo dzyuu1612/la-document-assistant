@@ -3,13 +3,10 @@ const copy = {
     skipToMain: 'Chuyển đến nội dung chính',
     unlock: 'Mở khóa thư viện',
     readTab: 'Đọc',
-    unlockHelp: 'Mở lại Ghim.exe hoặc Chay.cmd để tự đăng nhập. Nếu cần nhập mã, chạy node privacy.mjs trong thư mục mã nguồn.',
-    code: 'Mã mở khóa',
-    showCode: 'Hiện mã mở khóa',
-    hideCode: 'Ẩn mã mở khóa',
+    unlockHelp: 'Mở lại Ghim.exe hoặc Chay.cmd để vào thư viện trên máy này.',
     open: 'Mở thư viện',
     lock: 'Khóa',
-    badCode: 'Mã chưa đúng hoặc đã hết hạn.',
+    badCode: 'Phiên đã hết hạn. Hãy mở lại Ghim.exe.',
     subtitle: 'Trợ lý tài liệu',
     language: 'Ngôn ngữ',
     library: 'Thư viện',
@@ -33,7 +30,11 @@ const copy = {
     count: n => n + ' trang',
     assistant: 'Hỏi đáp',
     question: 'Đặt câu hỏi về tài liệu…',
-    send: 'Gửi',
+    send: 'Hỏi AI',
+    lookup: 'Tra nhanh',
+    original: 'Trích nguyên văn · chưa có diễn giải của AI',
+    noMatch: 'Không tìm thấy đoạn phù hợp.',
+    loadingAI: 'Đang nạp mô hình hoặc soạn câu trả lời…',
     chatHint: 'Hỏi để tìm tên, ngày tháng, số liệu hoặc tóm tắt nội dung.',
     starters: [
       'Tóm tắt nội dung chính',
@@ -61,13 +62,10 @@ const copy = {
     skipToMain: 'Skip to main content',
     unlock: 'Unlock library',
     readTab: 'Read',
-    unlockHelp: 'Reopen Ghim.exe or Chay.cmd to sign in automatically. For manual access, run node privacy.mjs in the source folder.',
-    code: 'Unlock code',
-    showCode: 'Show unlock code',
-    hideCode: 'Hide unlock code',
+    unlockHelp: 'Reopen Ghim.exe or Chay.cmd to access your local library.',
     open: 'Open library',
     lock: 'Lock',
-    badCode: 'Invalid or expired code.',
+    badCode: 'Session expired. Reopen Ghim.exe.',
     subtitle: 'Document assistant',
     language: 'Language',
     library: 'Library',
@@ -91,7 +89,11 @@ const copy = {
     count: n => n + (n === 1 ? ' page' : ' pages'),
     assistant: 'Ask',
     question: 'Ask about this document…',
-    send: 'Send',
+    send: 'Ask AI',
+    lookup: 'Quick search',
+    original: 'Source text · no AI interpretation',
+    noMatch: 'No matching passage.',
+    loadingAI: 'Loading the model or preparing an answer…',
     chatHint: 'Ask for a name, date, figure, or a summary.',
     starters: [
       'Summarize the main points',
@@ -147,17 +149,6 @@ function append(parent, type, text, className = '') {
   return node
 }
 
-function updatePasswordToggle() {
-  const pass = element('pass')
-  const toggle = element('toggle-pass')
-  if (!pass || !toggle) return
-  const visible = pass.type === 'text'
-  const label = t(visible ? 'hideCode' : 'showCode')
-  toggle.setAttribute('aria-pressed', String(visible))
-  toggle.setAttribute('aria-label', label)
-  toggle.setAttribute('title', label)
-}
-
 function localize() {
   document.documentElement.lang = language
   document.title = 'Ghim · ' + t('subtitle')
@@ -178,7 +169,6 @@ function localize() {
       item.textContent = t(copyKey)
     }
   }
-  updatePasswordToggle()
 }
 
 function resizeQuestion() {
@@ -208,12 +198,11 @@ function updateControls() {
   for (const button of document.querySelectorAll('.workspace button')) {
     button.disabled = busy
   }
-  const unlockSubmit = element('unlock-submit')
-  if (unlockSubmit) unlockSubmit.disabled = busy
   element('prev').disabled = busy || !selected || currentPage <= 1
   element('next').disabled = busy || !selected || currentPage >= selected.pages.length
   element('question').readOnly = busy
   element('send').disabled = busy || !selected || !element('question').value.trim()
+  element('lookup').disabled = element('send').disabled
   updateSearchAffordance()
   const status = element('status')
   status.textContent = pending ? t(pending) : error ? (error.key ? t(error.key) : error.message) : ''
@@ -395,7 +384,10 @@ function renderChat() {
     append(turnNode, 'p', turn.question, 'message question')
     const answer = append(turnNode, 'p', '', 'message answer')
     answer.lang = turn.language
-    appendAnswerWithCitations(answer, turn.answer, selected.pages.length)
+    if (turn.lookup) {
+      answer.textContent = turn.sources.length ? t('original') : t('noMatch')
+      if (turn.sources.length) append(turnNode,'div',turn.sources[0].text,'source-preview')
+    } else appendAnswerWithCitations(answer, turn.answer, selected.pages.length)
 
     const sources = turn.sources.filter(
       source => Number.isInteger(source.page) && source.page >= 1 && source.page <= selected.pages.length
@@ -421,7 +413,13 @@ function renderChat() {
     append(pendingTurn, 'p', pendingQuestion.text, 'message question')
     const card = append(pendingTurn, 'div', '', 'thinking-card')
     card.setAttribute('aria-live', 'polite')
-    append(card, 'div', t('asking'), 'thinking-label')
+    append(card, 'div', t('loadingAI'), 'thinking-label')
+    const preview = pendingQuestion.preview
+    if (preview) {
+      append(pendingTurn,'p',t('original')+' · '+t('page')+' '+preview.page,'source-caption')
+      append(pendingTurn,'div',preview.text,'source-preview')
+      return
+    }
     append(card, 'div', '', 'skeleton-line w-full')
     append(card, 'div', '', 'skeleton-line w-82')
     append(card, 'div', '', 'skeleton-line w-58')
@@ -479,12 +477,7 @@ function switchLanguage(next) {
 element('vi').addEventListener('click', () => switchLanguage('vi'))
 element('en').addEventListener('click', () => switchLanguage('en'))
 
-element('toggle-pass').addEventListener('click', () => {
-  const pass = element('pass')
-  pass.type = pass.type === 'password' ? 'text' : 'password'
-  updatePasswordToggle()
-  pass.focus()
-})
+
 
 element('search').addEventListener('input', renderLibrary)
 element('search-clear').addEventListener('click', () => {
@@ -606,6 +599,7 @@ dialog.addEventListener('close', async () => {
 })
 
 const form = element('ask-form')
+
 const questionField = element('question')
 questionField.addEventListener('input', () => {
   if (selected) drafts.set(selected.id, questionField.value)
@@ -621,6 +615,7 @@ form.addEventListener('submit', async event => {
   event.preventDefault()
   const question = questionField.value.trim()
   if (!question || !selected || pending) return
+  const quick = event.submitter?.id === 'lookup'
   const requestLanguage = language
   const activeDocId = selected.id
   pendingQuestion = {docId: activeDocId, text: question}
@@ -630,7 +625,16 @@ form.addEventListener('submit', async event => {
     const chat = element('chat')
     chat.scrollTop = chat.scrollHeight
 
-    const data = await api('/' + activeDocId + '/ask', {
+    const lookup = await api('/'+activeDocId+'/ask', {
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({question,lang:requestLanguage,mode:'lookup'})
+    })
+    if (!quick && lookup.sources.length) {
+      pendingQuestion.preview = lookup.sources[0]
+      renderChat()
+      chat.scrollTop=chat.scrollHeight
+    }
+    const data = quick ? lookup : await api('/' + activeDocId + '/ask', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({question, lang: requestLanguage})
@@ -639,13 +643,13 @@ form.addEventListener('submit', async event => {
     history.push({
       question,
       language: requestLanguage,
+      lookup: quick,
       answer: data.answer,
       model: data.model,
       sources: Array.isArray(data.sources) ? data.sources : []
     })
     conversations.set(activeDocId, history)
-    drafts.delete(activeDocId)
-    questionField.value = ''
+    if (!quick) { drafts.delete(activeDocId); questionField.value = '' }
     resizeQuestion()
     pendingQuestion = null
     renderChat()
@@ -718,6 +722,7 @@ async function openLibrary() {
   if (await run('loading', () => refresh())) {
     element('gate').hidden = true
     workspace.hidden = false
+    api('/warm',{method:'POST'}).catch(()=>{})
     element('lock').hidden = !authorization
     scheduleLock()
   } else {
@@ -737,13 +742,7 @@ function lockLibrary() {
   location.reload()
 }
 element('lock').addEventListener('click', lockLibrary)
-element('unlock').addEventListener('submit', async event => {
-  event.preventDefault()
-  if (pending) return
-  authorization = element('pass').value.trim()
-  element('pass').value = ''
-  await openLibrary()
-})
+
 addEventListener('pageshow', event => {
   if (event.persisted) location.reload()
 })

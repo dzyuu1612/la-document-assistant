@@ -16,7 +16,7 @@ function review(rows,spec){
   assert.equal(r.id,i+1)
   assert.equal(r.q,spec[i].q)
   assert.equal(r.page,spec[i].page)
-  assert.equal(r.model,'qwen3.5:4b')
+  assert.equal(r.model,(process.env.DOC_MODEL||'qwen3.5:4b'))
   assert.ok(r.answer.trim())
   const citations=[...r.answer.matchAll(/\[(?:trang|page)\s+(\d+)\]/giu)].map(m=>Number(m[1]))
   if(!citations.includes(r.page)||citations.some(p=>p!==r.page||!r.sourcePages.includes(p)))unexpected.push(r.id)

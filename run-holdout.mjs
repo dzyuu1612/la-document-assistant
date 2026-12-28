@@ -49,7 +49,7 @@ try{
    const ms=Date.now()-started
    const cited=[...(answer||'').matchAll(/\[(?:page|trang)\s+(\d+)\]/giu)].map(m=>Number(m[1]))
    const correctPage=cited.includes(page)&&cited.every(p=>p===page&&sources.some(s=>s.page===p))
-   if(model!=='qwen3.5:4b'||!correctPage)failures++
+   if(model!==(process.env.DOC_MODEL||'qwen3.5:4b')||!correctPage)failures++
    const repeat=Date.now()
    const again=await (await fetch(base+'/'+doc.id+'/ask',{method:'POST',body:JSON.stringify({question:q,lang})})).json()
    const repeatMs=Date.now()-repeat

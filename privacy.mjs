@@ -5,7 +5,7 @@ import {join} from 'node:path'
 import {homedir} from 'node:os'
 import helmet from 'helmet'
 
-export const directory=join(process.env.LOCALAPPDATA||homedir(),'DocViet')
+export const directory=join(process.env.LOCALAPPDATA||homedir(),process.env.GHIM_ISOLATED==='1'?'Ghim-Sandbox':'DocViet')
 const codePath=join(directory,'access.bin')
 export const protect=value=>Buffer.from(Dpapi.protectData(Buffer.from(value,'utf8'),null,'CurrentUser'))
 export const reveal=value=>Buffer.from(Dpapi.unprotectData(value,null,'CurrentUser')).toString('utf8')

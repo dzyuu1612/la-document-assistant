@@ -1413,3 +1413,7 @@ h2 {
   .workspace[data-view="library"]:has(#document:not([hidden])) .content { flex: 0 0 auto; }
   .doc-list { max-height: none; }
 }
+
+.ask-actions { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; }
+.source-preview { white-space:pre-wrap; overflow-wrap:anywhere; max-height:14em; overflow:auto; margin:6px 0; padding:10px; background:var(--sidebar); border-left:3px solid var(--border-strong); line-height:1.55; font-size:14px; }
+.source-caption { font-size:12px; color:var(--ink-muted); margin:8px 0; }
