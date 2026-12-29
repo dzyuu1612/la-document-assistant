@@ -51,6 +51,7 @@ $appFiles = @(
     'privacy.mjs',
     'desktop.mjs',
     'extract.mjs',
+    'word-pages.ps1',
     'tables.mjs',
     'regions.mjs',
     'retrieval.mjs',

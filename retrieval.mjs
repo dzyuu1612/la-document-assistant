@@ -15,7 +15,7 @@ const informal = new Map(Object.entries({
   ko:'khong', k0:'khong', kh0ng:'khong', h0k:'khong', k:'khong', kh:'khong', hok:'khong',
   hong:'khong', hem:'khong', kg:'khong', dc:'duoc', dk:'duoc', duocj:'duoc', bn:'bao nhieu', bnh:'bao nhieu',
   bnhieu:'bao nhieu', bh:'bao gio', tn:'the nao', tl:'tai lieu', qdinh:'quy dinh',
-  ktra:'kiem tra', nv:'nhan vien', cty:'cong ty', khachhang:'khach hang',
+  sv:'sinh vien', ktra:'kiem tra', nv:'nhan vien', cty:'cong ty', khachhang:'khach hang',
   sdt:'so dien thoai', mst:'ma so thue', hdong:'hop dong', hdon:'hoa don', dhang:'don hang',
   ttien:'tong tien', ttoan:'thanh toan', tkh:'ten khach hang'
 }))
@@ -300,7 +300,70 @@ function chunksOf(pages, structured, tableNumber) {
   return chunks
 }
 
+// Look for explicit headings before ranking free-form prose. Keep each
+// match attached to its real page and avoid matching unit 1 in unit 10.
+function focusedSources(pages,query){
+ // A cover subtitle often lists the system's functions before the detailed chapters.
+ if (/\b(?:nhiem vu|chuc nang|functions|tasks)\b/.test(query)){
+  const cover=pages[0]?.slice(0,650).split(/\n+/)??[]
+  const index=cover.findIndex(line=>line.trim().length>=8&&query.includes(fold(line.trim())))
+  if(index>=0 && /,.*(?: & | và | and )/iu.test(cover[index+1]??'')){
+   return [{page:1,text:cover.slice(index,index+2).join('\n')}]
+  }
+ }
+ const approval=/\bduyet\b/.test(query)&&/\bhinh thuc\b/.test(query)
+ const heading=/\b(title|tieu de|chu de|trang nao|which page|topic)\b/.test(query)&&/\b(unit|module|lesson|chapter)\s+(\d{1,3})\b/.exec(query)
+ const slide=/\bslides?\b/.test(query)&&/\b(bao nhieu|may|how many|tong cong)\b/.test(query)
+ const group=/\bnhom\b/.test(query)&&/\b(sv|sinh vien)\b/.test(query)&&/\b(may|bao nhieu|bn)\b/.test(query)
+ const ship=/\b(mien phi giao hang|free ship|freeship)\b/.test(query)&&/\b(km|ban kinh|distance|radius)\b/.test(query)
+ const han=/\b(chinese (?:name|characters)|chu han)\b/.test(query)
+ // Match a bilingual self-introduction only when both lines are adjacent.
+ if(han || (heading && heading[1]==='lesson')){
+  const matches=[]
+  for(let i=0;i<pages.length;i++){
+   const pairs=pages[i].matchAll(/(?:Lesson\s+(\d+)\s*\n(?:[^\n]{1,90}\n)?)?我叫([\p{Script=Han}]{2,6})[。.]?\s*\nMy name is ([a-zA-Z -]{2,60})/giu)
+   for(const [line,number,name,latin] of pairs){
+    const target=fold(latin.trim())
+    if(han && (' '+query.replace(/[^a-z -]+/g,' ')+' ').includes(' '+target+' ')){
+     matches.push({page:i+1,text:name})
+    }else if(!han && number===heading[2]){
+     matches.push({page:i+1,text:line})
+    }
+   }
+  }
+  if(matches.length===1)return matches
+ }
+ const price=/\b(gia|bao nhieu tien|price)\b/.test(query)
+ if(!approval&&!heading&&!slide&&!group&&!ship&&!han&&!price)return
+ const hits=[]
+ const product=price?query.split(/\b(?:gia|bao nhieu tien|price)\b/)[0].replace(/[^a-z0-9]/g,''):''
+ const pattern=heading&&new RegExp('(?:^|^\\d+\\s+)'+heading[1]+'\\s+'+heading[2]+'(?!\\d)\\s*[:.\\-–—]')
+ for(let i=0;i<pages.length;i++){
+  const lines=pages[i].split(/\n+/)
+  for(let j=0;j<lines.length;j++){
+   const line=lines[j].trim(),v=fold(line)
+   if(!line||line.length>650)continue
+   let text=''
+   if(approval&&/\bduyet bang\b/.test(v))text=line
+   else if(heading&&pattern.test(v))text=/^module/i.test(v)&&/mục lục|contents/iu.test(pages[i])&&!/trang|page/.test(query)?line.replace(/\s+\d+$/,''):line
+   else if(slide&&/\b(?:tron bo|tong cong|toan bo|total|gom)\s+\d+\s+slides?\b/.test(v))text=line
+   else if(group&&/\bnhom\s+(?:gom\s+)?\d+\s+sinh vien\b/.test(v))text=line
+   else if(ship&&/\b(?:free\s*ship(?:ping)?|mien phi giao hang)\b/.test(v))text=lines.slice(j,j+2).join('\n')
+   else if(han&&/[\u3400-\u9fff]/.test(line)&&/(?:我叫|名字|姓名|my name is)/iu.test(line))text=lines.slice(Math.max(0,j-1),j+2).join('\n')
+   else if(product.length>=5&&v.replace(/[^a-z0-9]/g,'').startsWith(product)){
+    const pair=lines.slice(j,j+2).join('\n')
+    if(/\d+\s*(?:[kK]|đ|₫|VND)\b/u.test(pair))text=pair
+   }
+   if(text)hits.push({page:i+1,text})
+   if(hits.length>4)return
+  }
+ }
+ if(hits.length)return hits
+}
+
 export function retrieve(pages, question) {
+  const focused=focusedSources(pages,fold(question))
+  if(focused)return focused
   const raw = fold(question)
   const financial = /\b(?:revenue|sales|profit|doanh thu|loi nhuan)\b/.test(raw)
   const quarters = text => financial ? text.replace(/\bq([1-4])\b/g,'quy $1') : text

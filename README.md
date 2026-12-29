@@ -8,7 +8,7 @@ Ghim đọc tài liệu trên máy Windows, tìm đoạn liên quan và trả l�
 
 Ghim ưu tiên Chrome, sau đó mới thử Edge với hồ sơ trình duyệt riêng. Cửa sổ ứng dụng giới hạn truy cập mạng bằng tùy chọn dòng lệnh. Edge vẫn từng mở kết nối HTTPS nền khi thử nghiệm. Nếu quy định yêu cầu cách ly mạng, hãy ngắt mạng hoặc dùng chính sách chặn kết nối ra ngoài do bộ phận CNTT quản lý. Không chia sẻ tài khoản Windows với người không có quyền đọc thư viện.
 
-[Đối chiếu 2B và 4B trên 166 câu, tốc độ và giới hạn bảo mật](COMPARE166.md)
+[Kiểm thử 402 lượt và phân trang Word](VALIDATION402.md) · [Đối chiếu 2B và 4B trên 166 câu, tốc độ và giới hạn bảo mật](COMPARE166.md)
 
 - **Ghim.exe** mở trực tiếp bằng phiên tự động. Khi khóa hoặc hết phiên, mở lại biểu tượng Ghim. Giao diện không có ô nhập mã. Mở URL trần sẽ không cấp quyền.
 - **Mo-Ghim-2B.cmd** mở bản nhẹ sau khi thoát Ghim từ khay hệ thống. Cần Ollama để tải model 2B lần đầu. Mở Ghim.exe để quay lại 4B mặc định.
@@ -52,7 +52,7 @@ Ghim dựng trang theo kích thước phù hợp với model, thử lại ở đ
 4. Bấm một đoạn trong danh sách nguồn để xem trang tương ứng. Khi cần tra nhiều trường, hỏi rõ tên các trường và ghi điều kiện cho phần thiếu, ví dụ **Liệt kê số hóa đơn, hạn thanh toán và tổng tiền. Ghi rõ mục nào tài liệu không có.**
 5. Dùng **Xóa** trong tài liệu nếu muốn gỡ tài liệu đó khỏi thư viện.
 
-Mỗi câu hỏi xử lý độc lập trên tài liệu đang chọn. Với DOCX, TXT và ảnh, số trang 1 chỉ khối văn bản trích xuất. Với PDF, số trang tính từ trang đầu tệp, kể cả trang bìa.
+Mỗi câu hỏi xử lý độc lập trên tài liệu đang chọn. Với TXT và ảnh, số trang 1 chỉ khối văn bản trích xuất. Trên Windows có Microsoft Word, Ghim mở bản sao DOCX tạm trong Protected View để xác định vị trí ngắt trang (tối đa 200 trang). Hãy nhập lại tệp cũ. Phông chữ và bố cục có thể làm thay đổi số trang. Khi Word không khả dụng hoặc chỉ có một khối văn bản, Ghim ghi [DOCX]. Hãy xuất PDF để đối chiếu. Đặt GHIM_WORD=0 nếu muốn tắt tích hợp Word. Bản sao tạm không được Ghim mã hóa và có thể còn lại nếu ứng dụng bị dừng đột ngột. Với PDF, số trang tính từ trang đầu tệp, kể cả trang bìa.
 
 ## Luồng xử lý
 
@@ -62,7 +62,7 @@ flowchart TD
     A -->|Nhập tệp| X{Đọc theo định dạng}
     X -->|PDF có lớp chữ| P[PDF.js đọc từng trang]
     X -->|PDF scan hoặc ảnh| O[Qwen nhận dạng chữ từ ảnh]
-    X -->|DOCX hoặc TXT| D[Mammoth hoặc bộ đọc UTF-8]
+    X -->|DOCX hoặc TXT| D[Word và Mammoth hoặc bộ đọc UTF-8]
     P -->|Ảnh lớn đủ điều kiện| O
     P --> S[SQLite · tên và văn bản được DPAPI bảo vệ]
     O --> S
@@ -166,4 +166,4 @@ Sau một lần chỉnh diễn giải nữa, 5 câu lỗi của lượt 140 câu
 3. Try the sample PDF or upload a PDF, DOCX, UTF-8 TXT, PNG, or JPEG. Ask **What is the payment deadline?** and open the page cited in the answer.
 4. Run `npm ci` and `npm test` for automated checks. Run `npm run real140 -- answers-140.jsonl` or `npm run realpdf -- answers-pdf.jsonl` for local-model evaluation.
 
-Ghim sends the question and source passages to a model running on your computer. SQLite stores extracted document text protected by Windows DPAPI. For detailed setup, source code paths, upload limits, API calls, and evaluation results, see the Vietnamese sections above and the [Word workflow](docs/Luong-xu-ly-La.docx).
+Reimport older DOCX files to paginate them with desktop Word in Protected View. A single text block is labelled DOCX. Export to PDF for stable page references. Ghim sends the question and source passages to a model running on your computer. SQLite stores extracted document text protected by Windows DPAPI. For detailed setup, source code paths, upload limits, API calls, and evaluation results, see the Vietnamese sections above and the [Word workflow](docs/Luong-xu-ly-La.docx).

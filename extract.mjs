@@ -48,12 +48,16 @@ async function pdf(buffer, vision) {
     if (doc.numPages > 200) throw new ExtractionError('pdf_pages',
       'PDF vượt quá 200 trang. Hãy chia nhỏ tài liệu.', 'This PDF exceeds 200 pages. Split it into smaller files.');
     const pages = [];
+    const backgrounds=new Set()
     let scans = 0;
     for (let n = 1; n <= doc.numPages; n++) {
       const page = await doc.getPage(n);
       const {items} = await page.getTextContent();
       let text = tableText(page,items) || pageText(items);
-      const figure=text ? await majorFigure(page) : null
+      // A scanner watermark alone is not a searchable text layer.
+      const watermark=/^scan(?:n)?ed by [^\n]{1,95}$/i.test(text.trim())
+      if (watermark) text=''
+      const figure=text ? await majorFigure(page,backgrounds) : null
       if (!text || figure) {
         if (++scans > 20) throw new ExtractionError('ocr_pages',
           'Tối đa 20 trang cần nhận dạng ảnh mỗi lần. Hãy chia nhỏ PDF.',
@@ -64,10 +68,30 @@ async function pdf(buffer, vision) {
           const {width,height}=page.getViewport({scale:1})
           const aspect=Math.max(width,height)/Math.min(width,height)
           const limit=Math.min(2100,Math.ceil(Math.sqrt(1152*aspect))*32)
-          text=(await vision(await renderRegion(page,null,limit),'scan')).trim()
+          try {
+            text=(await vision(await renderRegion(page,null,limit),'scan')).trim()
+          } catch (error) {
+            if (!watermark || !(error instanceof ExtractionError)) throw error
+            // A full-page transcription may exceed the model's output budget.
+            const rows=[]
+            for (const y of [0,height/2]) {
+              const half=await renderRegion(page,{x:0,y,w:width,h:height/2},1024)
+              rows.push((await vision(half,'scan')).trim())
+            }
+            text=rows.join('\n').trim()
+          }
           if(limit<2100 && text.length<48){
             const retry=(await vision(await renderRegion(page,null,2100),'scan')).trim()
             if(retry.length>text.length)text=retry
+          }
+          // A bilingual lesson banner can lose light text on a coloured background.
+          if (/lesson/i.test(text.slice(0,180)) && /\p{Script=Han}/u.test(text)
+              && !/\p{Script=Han}/u.test(text.split(/目标|Objectives/i)[0].slice(0,140))) {
+            try {
+              const banner=await renderRegion(page,{x:0,y:0,w:width,h:height*0.22},1440)
+              const title=(await vision(banner,'banner')).trim()
+              if (/\p{Script=Han}/u.test(title)) text=title+'\n'+text
+            } catch { /* Keep the full scan. */ }
           }
           // Official numbers may be handwritten. Re-read the header at a larger scale.
           const number=/^Số\s*:\s*([^\n/]{1,16})\/([^\s]{2,24})/imu.exec(text.slice(0,420))
@@ -82,7 +106,7 @@ async function pdf(buffer, vision) {
             }catch{ /* keep the full-page reading */ }
           }
         }else{
-          const image=await renderRegion(page,figure,1664)
+          const image=await renderRegion(page,figure,figure.w*figure.h<page.view[2]*page.view[3]*0.62?1280:1664)
           try{
             const table=(await vision(image,'figure')).trim()
             if(table)text+='\n\n'+table
@@ -107,9 +131,36 @@ async function pdf(buffer, vision) {
   }
 }
 
+import {execFile} from 'node:child_process'
+import {promisify} from 'node:util'
+import {mkdtemp,writeFile,rm} from 'node:fs/promises'
+import {join} from 'node:path'
+import {tmpdir} from 'node:os'
+
+async function wordPages(buffer) {
+  const dir = await mkdtemp(join(tmpdir(),'ghim-word-'))
+  try {
+    const input = join(dir,'input.docx')
+    await writeFile(input,buffer)
+    const script = fileURLToPath(new URL('./word-pages.ps1',import.meta.url))
+    const shell = join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe')
+    const {stdout} = await promisify(execFile)(shell,
+      ['-NoProfile','-NonInteractive','-File',script,input],
+      {windowsHide:true,timeout:90000,maxBuffer:12*1024*1024,encoding:'utf8'})
+    const pages = JSON.parse(stdout.trim())
+    if (Array.isArray(pages) && pages.every(p=>typeof p==='string') && pages.some(Boolean)) return pages
+  } finally {
+    await rm(dir,{recursive:true,force:true,maxRetries:3})
+  }
+}
+
 async function docx(buffer) {
   try {
     const {value} = await mammoth.extractRawText({buffer});
+    if (process.platform==='win32' && process.env.GHIM_WORD!=='0') {
+      const pages = await wordPages(buffer).catch(()=>null)
+      if (pages) return pages
+    }
     return [value.trim()];
   } catch {
     throw new ExtractionError('docx_invalid',

@@ -270,7 +270,7 @@ function renderLibrary() {
 
     const name = append(button, 'span', item.name, 'doc-name')
     name.title = item.name
-    append(button, 'small', t('count')(item.count), 'doc-pages')
+    append(button, 'small', singleWordBlock(item) ? 'DOCX' : t('count')(item.count), 'doc-pages')
 
     button.addEventListener('click', () => {
       if (selected?.id === item.id) switchView('reader')
@@ -283,6 +283,10 @@ function renderLibrary() {
     append(list, 'p', t(documents.length ? 'noMatches' : 'emptyLibrary'), 'library-empty')
   }
   updateControls()
+}
+
+function singleWordBlock(doc) {
+  return /\.docx$/i.test(doc?.name) && (doc.pages?.length ?? doc.count) === 1
 }
 
 function showPage(page, options = {}) {
@@ -309,7 +313,7 @@ function showPage(page, options = {}) {
   }
 
   if (resetScroll) element('reader-scroll').scrollTop = 0
-  element('counter').textContent = t('pageCounter')(page, selected.pages.length)
+  element('counter').textContent = singleWordBlock(selected) ? (language === 'vi' ? 'DOCX · Xem PDF để đối chiếu trang' : 'DOCX · Check PDF for pagination') : t('pageCounter')(page, selected.pages.length)
   updateControls()
 }
 
@@ -399,7 +403,7 @@ function renderChat() {
     for (const {page, text} of sources) {
       const button = append(sourceList, 'button', '', 'source')
       button.type = 'button'
-      const pageLabel = t('page') + ' ' + page
+      const pageLabel = singleWordBlock(selected) ? 'DOCX' : t('page') + ' ' + page
       const excerpt = text.length > 160 ? text.slice(0, 160) + '…' : text
       button.setAttribute('aria-label', pageLabel + ' · ' + excerpt)
       append(button, 'span', pageLabel, 'source-page')
@@ -416,7 +420,7 @@ function renderChat() {
     append(card, 'div', t('loadingAI'), 'thinking-label')
     const preview = pendingQuestion.preview
     if (preview) {
-      append(pendingTurn,'p',t('original')+' · '+t('page')+' '+preview.page,'source-caption')
+      append(pendingTurn,'p',t('original')+' · '+(singleWordBlock(selected) ? 'DOCX' : t('page')+' '+preview.page),'source-caption')
       append(pendingTurn,'div',preview.text,'source-preview')
       return
     }

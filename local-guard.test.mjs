@@ -44,3 +44,37 @@ test('A complete deadline comparison is preserved for refund eligibility',async(
  const r=await ask([source],'Hủy sớm 16 giờ có bị từ chối hoàn tiền không?','vi',async()=>answer)
  assert.equal(r.answer,answer)
 })
+
+import {retrieve} from './retrieval.mjs'
+test('Heading search distinguishes unit numbers and keeps physical pages',()=>{
+ const pages=['Unit 12: First','Unit 2: Networks']
+ assert.deepEqual(retrieve(pages,'What is the title of Unit 2?'),[{page:2,text:pages[1]}])
+})
+test('A printed contents number is not a chapter length',()=>{
+ const rows=retrieve(['Mục lục\nModule 3: Networks 42'],'Module 3 là chủ đề gì?')
+ assert.deepEqual(rows,[{page:1,text:'Module 3: Networks'}])
+})
+test('Find the group size from a short informal question',()=>{
+ assert.equal(retrieve(['Danh sách nhóm','Mỗi nhóm 4 sinh viên'],'nhóm mấy sv z')[0].page,2)
+})
+test('Delivery radius uses the line following the banner',()=>{
+ assert.match(retrieve(['FREE SHIP\n5 KM'],'Miễn phí giao hàng trong bán kính bao nhiêu km?')[0].text,/5 KM/)
+})
+test('Ignore repeated large shared backgrounds only after the first occurrence',async()=>{
+ const {majorFigure}=await import('./regions.mjs')
+ const {OPS}=await import('pdfjs-dist/legacy/build/pdf.mjs')
+ const page={getViewport:()=>({width:800,height:700,transform:[800,0,0,700,0,0]}),
+  getOperatorList:async()=>({fnArray:[OPS.paintImageXObject],argsArray:[['g_template',800,700]]})}
+ const seen=new Set()
+ assert.ok(await majorFigure(page,seen))
+ assert.equal(await majorFigure(page,seen),null)
+})
+test('Keep the printed name when the model only returns romanization',async()=>{
+ const source='Lesson\n3\n我叫王明\nMy name is Wang Ming'
+ const result=await ask([source],'What is the Chinese name of Wang Ming?','en',async()=> 'Wang Ming [page 1]')
+ assert.equal(result.answer,'王明 [page 1]')
+})
+test('The title keeps its original script and translation',async()=>{
+ const result=await ask(['Lesson\n3\n我叫王明\nMy name is Wang Ming'],'What is the title of Lesson 3?','en',async()=> 'Wang Ming [page 1]')
+ assert.equal(result.answer,'我叫王明 / My name is Wang Ming [page 1]')
+})

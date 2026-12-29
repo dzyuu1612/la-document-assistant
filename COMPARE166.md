@@ -2,7 +2,7 @@
 
 [Bảng đối chiếu từng câu (tải HTML rồi mở ngoại tuyến)](compare166.html) · [Tải ứng dụng Windows](downloads/Ghim-Windows-x64.zip) · [SHA-256](downloads/Ghim-Windows-x64.sha256)
 
-332 câu trả lời trong hai lượt hoàn chỉnh, không ghép kết quả từ các lần chạy khác. Mỗi model xử lý cùng 166 câu. Đo trên cùng máy Windows, ở hai thời điểm khác nhau. Các dòng thời gian là trung vị. 218 kiểm thử tự động đạt.
+332 câu trả lời bằng model thật. Lượt 4B gián đoạn sau 117 câu văn bản, sau đó chạy bù 23 ID còn thiếu. Bảng dùng trung vị, có tính thời gian khởi động của lượt chạy bù. [Kết quả mở rộng 402 lượt](VALIDATION402.md).
 
 | Chỉ số | Qwen3.5 2B | Qwen3.5 4B |
 |---|---:|---:|
@@ -11,12 +11,12 @@
 | Dẫn đúng trang và không thừa trang | 166/166 | 166/166 |
 | Đạt cả nội dung và dẫn trang | 166/166 | 166/166 |
 | Câu trả lời mở đầu bằng trích dẫn nguyên văn | 18 | 1 |
-| Hỏi đáp chung | 1.655,5 ms | 2.384 ms |
-| Hỏi đáp văn bản (4 tác vụ song song) | 1.874 ms | 2.540,5 ms |
-| Hỏi đáp 26 câu PDF (tuần tự) | 570 ms | 825 ms |
-| Hỏi đáp 13 câu scan sau OCR | 571 ms | 855 ms |
-| Nhập lần đầu một PDF scan | 7.055,5 ms | 7.892 ms |
-| Hỏi lặp trên PDF khi còn cache | 6 ms | 5 ms |
+| Hỏi đáp chung | 1.719,5 ms | 2.591,5 ms |
+| Hỏi đáp văn bản (4 tác vụ song song) | 1.913 ms | 2.805,5 ms |
+| Hỏi đáp 26 câu PDF (tuần tự) | 573,5 ms | 1.023,5 ms |
+| Hỏi đáp 13 câu scan sau OCR | 602 ms | 1.144 ms |
+| Nhập lần đầu một PDF scan | 6.873,5 ms | 11.328 ms |
+| Hỏi lặp trên PDF khi còn cache | 5 ms | 8,5 ms |
 
 Đọc từng kết quả trong [140 câu 2B](eval/history/desktop-2b-140.jsonl), [26 câu PDF 2B](eval/history/desktop-2b-26.jsonl), [140 câu 4B](eval/history/desktop-4b-140.jsonl) và [26 câu PDF 4B](eval/history/desktop-4b-26.jsonl).
 
@@ -48,7 +48,7 @@ Remove-Item Env:DOC_MODEL
 
 Chọn tiền tố mới cho mỗi lần chạy. Nếu bỏ đường dẫn, trình kiểm thử sẽ tải các PDF công khai theo manifest. Lệnh check166 kiểm tự động cấu trúc và dẫn trang. Tham số --review in câu trả lời bên cạnh đáp án để đối chiếu nội dung. Lệnh node compare-desktop.mjs dựng lại báo cáo HTML từ các lượt đã chấm trong eval/history. Mỗi bộ đánh giá gắn với mã băm của kết quả gốc.
 
-## Kiểm tra ứng dụng Windows và kết nối mạng
+## Kiểm tra ứng dụng Windows và kết nối mạng của bản trước
 
 Hai lần chạy Ghim.exe dùng thư viện thử riêng và cùng tệp thực thi với gói phát hành. Trình chạy mở cửa sổ Chrome bằng hồ sơ riêng, tắt đồng bộ, tiện ích và giới hạn proxy, phân giải tên miền cho cửa sổ này. Thử giao diện qua Playwright trên một trang Chrome riêng, dùng vé một lần từ trình trợ giúp của gói EXE. Thực hiện tra nhanh, hỏi hạn thanh toán trong PDF mẫu, nhập bản scan nom-vn16.pdf rồi hỏi về thời gian treo cờ. Đối chiếu 15/09/2026 trang 2 và 10/5–14/5/2026 trang 1, sau đó khóa phiên. Cả hai lượt đạt. Sau khi đo, chỉ thu hẹp điều kiện dùng trích nguyên văn của 2B cho câu hỏi về thiếu hồ sơ. Không đổi EXE, mã mạng hay cách nạp mô hình.
 

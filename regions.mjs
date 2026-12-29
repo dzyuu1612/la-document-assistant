@@ -2,7 +2,7 @@ import {OPS,Util} from 'pdfjs-dist/legacy/build/pdf.mjs'
 import {createCanvas} from '@napi-rs/canvas'
 
 // Measure the image as displayed. Rendering the page crop keeps visible overlays.
-export async function majorFigure(page){
+export async function majorFigure(page, backgrounds){
  const view=page.getViewport({scale:1})
  const {fnArray,argsArray}=await page.getOperatorList()
  const stack=[]
@@ -18,6 +18,12 @@ export async function majorFigure(page){
   const y=Math.max(0,Math.min(f,f+b,f+d,f+b+d))
   const w=Math.min(view.width,Math.max(e,e+a,e+c,e+a+c))-x
   const h=Math.min(view.height,Math.max(f,f+b,f+d,f+b+d))-y
+  // PDF.js promotes reused XObjects to the shared image cache.
+  // Ignore a repeated page-sized template, not the drawings on top of it.
+  if(backgrounds && w*h>view.width*view.height*0.82 && String(args[0]).startsWith('g_')){
+   if(backgrounds.has(args[0]))continue
+   backgrounds.add(args[0])
+  }
   if(w>0&&h>0&&w*h>view.width*view.height*0.18&&(!best||w*h>best.w*best.h))best={x,y,w,h}
  }
  return best
