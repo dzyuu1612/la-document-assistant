@@ -185,7 +185,7 @@ function groundedAnswer(answer,sources,deadline,question){
   const first=sources[0],lines=first.text.trim()
   const label='[trang '+first.page+']'
   const bare=/^[\p{L}]{1,8}[\s._/-]*\d+[\p{L}\d./_-]*[?! ]*$/u.test(question)
-  const policy=/ngưỡng|cộng dồn|áp dụng|có cover|có trực|có được thanh toán|có vượt|có bị (?:loại|từ chối|bác bỏ)/iu.test(question)
+  const policy=/ngưỡng|cộng dồn|áp dụng|có cover|có trực|có được thanh toán|có vượt|(?:thiếu|không có).{1,90}có bị (?:loại|từ chối|bác bỏ)/iu.test(question)
   if((bare||policy)&&lines.length<=350 && answer.includes(label)
     && !/[\n|<>]|\[trang/iu.test(lines) && !/không tìm thấy|không đủ thông tin/iu.test(answer)){
    const ids=lines.match(/\b[A-Z]{2,}[-_]\d+[A-Z0-9-]*/g)||[]

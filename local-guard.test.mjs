@@ -37,3 +37,10 @@ test('Exclusion questions keep the explicit non-requirement in the cited policy'
  const r=await ask([source],'Hồ sơ xin học bổng thiếu chứng chỉ ngoại ngữ có bị loại không?','vi',async()=> 'Hồ sơ xin học bổng thiếu chứng chỉ ngoại ngữ. [trang 1]')
  assert.match(r.answer,/Không yêu cầu chứng chỉ/)
 })
+
+test('A complete deadline comparison is preserved for refund eligibility',async()=>{
+ const source='Người mua được hoàn tiền khi hủy trước giờ mở cửa ít nhất 12 giờ.'
+ const answer='Hủy sớm 16 giờ không bị từ chối hoàn tiền vì đã đủ 12 giờ [trang 1].'
+ const r=await ask([source],'Hủy sớm 16 giờ có bị từ chối hoàn tiền không?','vi',async()=>answer)
+ assert.equal(r.answer,answer)
+})
