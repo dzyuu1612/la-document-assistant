@@ -5,7 +5,6 @@ const copy = {
     readTab: 'Đọc',
     unlockHelp: 'Mở lại Ghim.exe hoặc Chay.cmd để vào thư viện trên máy này.',
     open: 'Mở thư viện',
-    lock: 'Khóa',
     badCode: 'Phiên đã hết hạn. Hãy mở lại Ghim.exe.',
     subtitle: 'Trợ lý tài liệu',
     language: 'Ngôn ngữ',
@@ -17,7 +16,7 @@ const copy = {
     demo: 'Thử PDF mẫu',
     emptyTitle: 'Đọc và hỏi về tài liệu',
     emptyDescription: 'Thả tệp vào đây để đọc từng trang và tìm câu trả lời kèm nguồn.',
-    formats: 'PDF, DOCX, TXT, PNG, JPG · Tối đa 15 MB',
+    formats: 'PDF, DOCX ≤ 64 MB · TXT, PNG, JPG ≤ 15 MB',
     dropTitle: 'Thả tệp để thêm vào thư viện',
     emptyLibrary: 'Chưa có tài liệu',
     noMatches: 'Không tìm thấy tài liệu phù hợp.',
@@ -30,7 +29,7 @@ const copy = {
     count: n => n + ' trang',
     assistant: 'Hỏi đáp',
     question: 'Đặt câu hỏi về tài liệu…',
-    send: 'Hỏi AI',
+    send: 'Gửi',
     lookup: 'Tra nhanh',
     original: 'Trích nguyên văn · chưa có diễn giải của AI',
     noMatch: 'Không tìm thấy đoạn phù hợp.',
@@ -52,7 +51,7 @@ const copy = {
     extracting: 'Đang trích xuất văn bản…',
     asking: 'Đang tìm câu trả lời…',
     deleting: 'Đang xóa tài liệu…',
-    tooLarge: 'Tệp vượt quá 15 MB.',
+    tooLarge: 'Tối đa 64 MB cho PDF/DOCX, 15 MB cho tệp khác.',
     unsupported: 'Chọn tệp PDF, DOCX, TXT, PNG hoặc JPG.',
     requestError: 'Không xử lý được yêu cầu. Vui lòng thử lại.',
     offline: 'Không kết nối được với ứng dụng. Hãy kiểm tra máy chủ rồi thử lại.',
@@ -64,7 +63,6 @@ const copy = {
     readTab: 'Read',
     unlockHelp: 'Reopen Ghim.exe or Chay.cmd to access your local library.',
     open: 'Open library',
-    lock: 'Lock',
     badCode: 'Session expired. Reopen Ghim.exe.',
     subtitle: 'Document assistant',
     language: 'Language',
@@ -76,7 +74,7 @@ const copy = {
     demo: 'Try a sample PDF',
     emptyTitle: 'Read and ask about a document',
     emptyDescription: 'Drop a file here to read it page by page and ask questions with sources.',
-    formats: 'PDF, DOCX, TXT, PNG, JPG · Up to 15 MB',
+    formats: 'PDF, DOCX ≤ 64 MB · TXT, PNG, JPG ≤ 15 MB',
     dropTitle: 'Drop a file to add to the library',
     emptyLibrary: 'No documents yet',
     noMatches: 'No matching documents.',
@@ -89,7 +87,7 @@ const copy = {
     count: n => n + (n === 1 ? ' page' : ' pages'),
     assistant: 'Ask',
     question: 'Ask about this document…',
-    send: 'Ask AI',
+    send: 'Send',
     lookup: 'Quick search',
     original: 'Source text · no AI interpretation',
     noMatch: 'No matching passage.',
@@ -111,7 +109,7 @@ const copy = {
     extracting: 'Extracting text…',
     asking: 'Finding an answer…',
     deleting: 'Deleting document…',
-    tooLarge: 'This file exceeds 15 MB.',
+    tooLarge: 'Maximum 64 MB for PDF/DOCX, 15 MB otherwise.',
     unsupported: 'Choose a PDF, DOCX, TXT, PNG, or JPG file.',
     requestError: 'The request could not be completed. Please try again.',
     offline: 'Could not reach the app. Check that the server is running and try again.',
@@ -453,7 +451,7 @@ async function refresh(id) {
 }
 
 async function upload(file) {
-  if (file.size > 15 * 1024 * 1024) throw uiError('tooLarge')
+  if (file.size > (/\.(pdf|docx)$/i.test(file.name) ? 64 : 15) * 1024 * 1024) throw uiError('tooLarge')
   if (!/\.(pdf|docx|txt|png|jpe?g)$/i.test(file.name)) throw uiError('unsupported')
   const body = new FormData()
   body.append('file', file)
@@ -727,7 +725,6 @@ async function openLibrary() {
     element('gate').hidden = true
     workspace.hidden = false
     api('/warm',{method:'POST'}).catch(()=>{})
-    element('lock').hidden = !authorization
     scheduleLock()
   } else {
     element('gate').hidden = false
@@ -745,7 +742,6 @@ function lockLibrary() {
   authorization = ''
   location.reload()
 }
-element('lock').addEventListener('click', lockLibrary)
 
 addEventListener('pageshow', event => {
   if (event.persisted) location.reload()

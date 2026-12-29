@@ -8,7 +8,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {readFileSync,mkdirSync} from 'node:fs'
 import {join} from 'node:path'
 import {homedir} from 'node:os'
-import {extract,ExtractionError} from './extract.mjs'
+import {extract,ExtractionError,uploadLimit} from './extract.mjs'
 
 const model=process.env.DOC_MODEL||'qwen3.5:4b'
 import {spawn} from 'node:child_process'
@@ -79,7 +79,7 @@ const messages={
  vi:{
   origin:'Yêu cầu phải đến từ ứng dụng trên máy.', missing:'Không tìm thấy tài liệu.',
   route:'Không tìm thấy trang này.', tooLarge:'Dữ liệu gửi lên quá lớn.',
-  question:'Câu hỏi phải có từ 1 đến 1.500 ký tự.', file:'Chọn tệp có nội dung và dung lượng tối đa 15 MB.',
+  question:'Câu hỏi phải có từ 1 đến 1.500 ký tự.', file:'Chọn tệp có nội dung và dung lượng tối đa 64 MB cho PDF/DOCX, 15 MB cho tệp khác.',
   invalid:'Không xử lý được yêu cầu. Hãy kiểm tra dữ liệu rồi thử lại.',
   extract:'Không trích xuất được văn bản. Hãy kiểm tra tệp rồi thử lại.',
   fallback:'Mô hình AI chưa trả lời được. Bạn có thể xem các đoạn liên quan bên dưới hoặc thử lại.',
@@ -88,7 +88,7 @@ const messages={
  en:{
   origin:'This request must come from the local app.', missing:'Document not found.',
   route:'Page not found.', tooLarge:'The request is too large.',
-  question:'Enter a question between 1 and 1,500 characters.', file:'Choose a nonempty file no larger than 15 MB.',
+  question:'Enter a question between 1 and 1,500 characters.', file:'Choose a nonempty file no larger than 64 MB for PDF/DOCX or 15 MB otherwise.',
   invalid:'Could not process the request. Check the input and try again.',
   extract:'Could not extract text. Check the file and try again.',
   fallback:'The AI model could not answer. Review the relevant passages below or try again.',
@@ -399,10 +399,10 @@ export function app(path,{generate=chat,accessCode}={}){
  const data=[];let size=0
  for await(const chunk of req){
  size+=chunk.length
- if(size>(doc?12000:16*1024*1024))return fail('tooLarge',413)
+ if(size>(doc?12000:65*1024*1024))return fail('tooLarge',413)
  data.push(chunk)
  }
- const body=Buffer.concat(data)
+ const body=Buffer.concat(data);data.length=0
  if(doc){
   const request=JSON.parse(body)
   if(request?.lang==='vi'||request?.lang==='en')lang=request.lang
@@ -427,7 +427,7 @@ export function app(path,{generate=chat,accessCode}={}){
  }
  const form=await new Response(body,{headers:{'Content-Type':req.headers['content-type']}}).formData()
  const file=form.get('file')
- if(!file?.name||!file.size||file.size>15*1024*1024)return fail('file',400)
+ if(!file?.name||!file.size||file.size>uploadLimit(file.name))return fail('file',400)
  const bytes=Buffer.from(await file.arrayBuffer())
  const version=generation
  const fingerprint=/\.(?:pdf|docx)$/i.test(file.name)?createHash('sha256').update(JSON.stringify([bearer,model,file.name.split('.').pop().toLowerCase()])).update(bytes).digest('hex'):null

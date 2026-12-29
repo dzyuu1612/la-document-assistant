@@ -194,7 +194,7 @@ namespace GhimLauncher
                         Process.Start(new ProcessStartInfo
                         {
                             FileName = browser,
-                            Arguments = string.Format("--app={0} --user-data-dir=\"{1}\" --window-size=1320,860 --proxy-server=http://ghim-blocked.invalid:80 --proxy-bypass-list=127.0.0.1 --host-resolver-rules=\"MAP * ~NOTFOUND, EXCLUDE 127.0.0.1\" --disable-quic --disable-component-update --no-default-browser-check --disable-background-networking --disable-sync --disable-extensions --no-first-run --disable-features=Translate,msEdgeFirstRunExperience", launch, profileDir),
+                            Arguments = string.Format("--app={0} --user-data-dir=\"{1}\" --window-size=1320,860 --proxy-server=http://ghim-blocked.invalid:80 --proxy-bypass-list=127.0.0.1 --disable-quic --disable-component-update --no-default-browser-check --disable-background-networking --disable-sync --disable-extensions --no-first-run --disable-features=Translate,msEdgeFirstRunExperience", launch, profileDir),
                             UseShellExecute = false
                         });
                         return;

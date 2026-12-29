@@ -45,11 +45,11 @@ async function pdf(buffer, vision) {
   const job = getDocument({data: Uint8Array.from(buffer), useSystemFonts:true, wasmUrl, maxImageSize:25000000});
   try {
     const doc = await job.promise;
-    if (doc.numPages > 200) throw new ExtractionError('pdf_pages',
-      'PDF vượt quá 200 trang. Hãy chia nhỏ tài liệu.', 'This PDF exceeds 200 pages. Split it into smaller files.');
+    if (doc.numPages > 1000) throw new ExtractionError('pdf_pages',
+      'PDF vượt quá 1.000 trang. Hãy chia nhỏ tài liệu.', 'This PDF exceeds 1,000 pages. Split it into smaller files.');
     const pages = [];
     const backgrounds=new Set()
-    let scans = 0;
+    let chars = 0, scans = 0;
     for (let n = 1; n <= doc.numPages; n++) {
       const page = await doc.getPage(n);
       const {items} = await page.getTextContent();
@@ -59,9 +59,9 @@ async function pdf(buffer, vision) {
       if (watermark) text=''
       const figure=text ? await majorFigure(page,backgrounds) : null
       if (!text || figure) {
-        if (++scans > 20) throw new ExtractionError('ocr_pages',
-          'Tối đa 20 trang cần nhận dạng ảnh mỗi lần. Hãy chia nhỏ PDF.',
-          'Split the PDF into files with at most 20 pages needing OCR.')
+        if (++scans > 100) throw new ExtractionError('ocr_pages',
+          'Tối đa 100 trang cần nhận dạng ảnh mỗi lần. Hãy chia nhỏ PDF.',
+          'Split the PDF into files with at most 100 pages needing OCR.')
         if(!text){
           // Render near the model's visual patch budget. Retry the original
           // scale for thin readings, without discarding the first reading.
@@ -116,6 +116,9 @@ async function pdf(buffer, vision) {
           }
         }
       }
+      chars += text.length
+      if (chars > 8000000) throw new ExtractionError('text_size',
+        'Tài liệu vượt quá 8 triệu ký tự.', 'The document exceeds 8 million characters.')
       pages.push(text);
       page.cleanup();
     }
@@ -146,7 +149,7 @@ async function wordPages(buffer) {
     const shell = join(process.env.SystemRoot,'System32','WindowsPowerShell','v1.0','powershell.exe')
     const {stdout} = await promisify(execFile)(shell,
       ['-NoProfile','-NonInteractive','-File',script,input],
-      {windowsHide:true,timeout:90000,maxBuffer:12*1024*1024,encoding:'utf8'})
+      {windowsHide:true,timeout:300000,maxBuffer:40*1024*1024,encoding:'utf8'})
     const pages = JSON.parse(stdout.trim())
     if (Array.isArray(pages) && pages.every(p=>typeof p==='string') && pages.some(Boolean)) return pages
   } finally {
@@ -186,16 +189,22 @@ async function image(buffer, vision) {
 
 const handlers = new Map(Object.entries({pdf, docx, txt, png:image, jpg:image, jpeg:image}));
 
+export function uploadLimit(name) {
+  return (/\.(pdf|docx)$/i.test(name) ? 64 : 15) * 1024 * 1024
+}
+
 export async function extract(name, buffer, vision) {
   const handler = handlers.get(extname(name).slice(1).toLowerCase());
   if (!handler) throw new ExtractionError('unsupported_file',
     'Chỉ hỗ trợ tệp PDF, DOCX, TXT, PNG và JPEG.', 'Supported formats are PDF, DOCX, TXT, PNG, and JPEG.');
-  if (!buffer.length || buffer.length > 15 * 1024 * 1024) throw new ExtractionError('file_size',
-    'Tệp trống hoặc vượt quá 15 MB.', 'The file is empty or exceeds 15 MB.');
-  const pages = await handler(Buffer.from(buffer), vision);
+  if (!buffer.length || buffer.length > uploadLimit(name)) throw new ExtractionError('file_size',
+    'Tệp trống hoặc vượt giới hạn 64 MB cho PDF/DOCX, 15 MB cho tệp khác.', 'The file is empty or exceeds 64 MB for PDF/DOCX or 15 MB otherwise.');
+  const pages = await handler(Buffer.isBuffer(buffer) ? buffer : Buffer.from(buffer), vision);
   if (!pages.some(Boolean)) throw new ExtractionError('no_text',
     'Không tìm thấy văn bản trong tệp.', 'No text found in the file.');
-  if (pages.reduce((sum, s) => sum + s.length, 0) > 2000000) throw new ExtractionError('text_size',
-    'Tài liệu vượt quá 2 triệu ký tự.', 'The document exceeds 2 million characters.');
+  if (handler !== pdf && handler !== docx && pages[0].length > 2000000) throw new ExtractionError('text_size',
+    'Tệp vượt quá 2 triệu ký tự.', 'The file exceeds 2 million characters.')
+  if (pages.reduce((sum, s) => sum + s.length, 0) > 8000000) throw new ExtractionError('text_size',
+    'Tài liệu vượt quá 8 triệu ký tự.', 'The document exceeds 8 million characters.');
   return pages;
 }

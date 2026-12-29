@@ -12,11 +12,13 @@ Ghim ưu tiên Chrome, sau đó mới thử Edge với hồ sơ trình duyệt r
 
 - **Ghim.exe** mở trực tiếp bằng phiên tự động. Khi khóa hoặc hết phiên, mở lại biểu tượng Ghim. Giao diện không có ô nhập mã. Mở URL trần sẽ không cấp quyền.
 - **Mo-Ghim-2B.cmd** mở bản nhẹ sau khi thoát Ghim từ khay hệ thống. Cần Ollama để tải model 2B lần đầu. Mở Ghim.exe để quay lại 4B mặc định.
-- **Tra nhanh** hiển thị đoạn liên quan và trang. **Hỏi AI** cho xem nguồn gợi ý trước khi có câu trả lời. Ảnh và trang scan vẫn cần OCR khi nhập. Với biểu đồ cũ, nhập lại bản sao nếu cần nhận dạng lại. Kiểm tra số liệu trên bản gốc.
+- **Tra nhanh** hiển thị đoạn liên quan và trang. **Gửi** cho xem nguồn gợi ý trước khi có câu trả lời. Ảnh và trang scan vẫn cần OCR khi nhập. Với biểu đồ cũ, nhập lại bản sao nếu cần nhận dạng lại. Kiểm tra số liệu trên bản gốc.
 - AI nạp trước khi mở thư viện. Đặt GHIM_PRELOAD=0 nếu muốn tiết kiệm bộ nhớ khi chỉ tìm văn bản. GHIM_ISOLATED=1 mở thư viện thử Ghim-Sandbox riêng trên 127.0.0.1, cổng 3188 và 13189. Hồ sơ này vẫn dùng cùng tài khoản Windows.
 
 
-[Tải Ghim-Windows-x64.zip](https://github.com/dzyuu1612/la-document-assistant/raw/refs/heads/perf/local-fast-mode/downloads/Ghim-Windows-x64.zip) · [Kiểm tra 166 câu và tốc độ OCR](SCAN166.md)
+[**Tải Ghim kèm hướng dẫn tiếng Việt và PDF mẫu**](https://github.com/dzyuu1612/la-document-assistant/releases/download/v1.0.0/Ghim-Cho-Chu.zip)
+
+[Tải Ghim-Windows-x64.zip](https://github.com/dzyuu1612/la-document-assistant/raw/refs/heads/main/downloads/Ghim-Windows-x64.zip) · [Kiểm tra 166 câu và tốc độ OCR](SCAN166.md)
 
 Giải nén toàn bộ ZIP vào thư mục mới và mở **Ghim.exe**. Giữ nguyên hai thư mục **app** và **runtime** bên cạnh chương trình. Nếu chưa có mô hình, chạy **Cai-AI-Qwen.cmd** theo hướng dẫn trong gói. Thoát bản Ghim cũ từ khay hệ thống trước khi mở bản này. Các bản chạy cùng tài khoản Windows dùng chung thư viện mặc định.
 
@@ -52,7 +54,7 @@ Ghim dựng trang theo kích thước phù hợp với model, thử lại ở đ
 4. Bấm một đoạn trong danh sách nguồn để xem trang tương ứng. Khi cần tra nhiều trường, hỏi rõ tên các trường và ghi điều kiện cho phần thiếu, ví dụ **Liệt kê số hóa đơn, hạn thanh toán và tổng tiền. Ghi rõ mục nào tài liệu không có.**
 5. Dùng **Xóa** trong tài liệu nếu muốn gỡ tài liệu đó khỏi thư viện.
 
-Mỗi câu hỏi xử lý độc lập trên tài liệu đang chọn. Với TXT và ảnh, số trang 1 chỉ khối văn bản trích xuất. Trên Windows có Microsoft Word, Ghim mở bản sao DOCX tạm trong Protected View để xác định vị trí ngắt trang (tối đa 200 trang). Hãy nhập lại tệp cũ. Phông chữ và bố cục có thể làm thay đổi số trang. Khi Word không khả dụng hoặc chỉ có một khối văn bản, Ghim ghi [DOCX]. Hãy xuất PDF để đối chiếu. Đặt GHIM_WORD=0 nếu muốn tắt tích hợp Word. Bản sao tạm không được Ghim mã hóa và có thể còn lại nếu ứng dụng bị dừng đột ngột. Với PDF, số trang tính từ trang đầu tệp, kể cả trang bìa.
+Mỗi câu hỏi xử lý độc lập trên tài liệu đang chọn. Với TXT và ảnh, số trang 1 chỉ khối văn bản trích xuất. Trên Windows có Microsoft Word, Ghim mở bản sao DOCX tạm trong Protected View để xác định vị trí ngắt trang (tối đa 1.000 trang). Hãy nhập lại tệp cũ. Phông chữ và bố cục có thể làm thay đổi số trang. Khi Word không khả dụng hoặc chỉ có một khối văn bản, Ghim ghi [DOCX]. Hãy xuất PDF để đối chiếu. Đặt GHIM_WORD=0 nếu muốn tắt tích hợp Word. Bản sao tạm không được Ghim mã hóa và có thể còn lại nếu ứng dụng bị dừng đột ngột. Với PDF, số trang tính từ trang đầu tệp, kể cả trang bìa.
 
 ## Luồng xử lý
 
@@ -80,7 +82,7 @@ flowchart TD
 - **Nhập.** PDF.js lấy lớp chữ theo từng trang. Trang scan được kết xuất ảnh cho OCR. Với trang có chữ, Ghim có thể OCR thêm vùng ảnh lớn đủ điều kiện để đọc bảng nhúng. Một số số hiệu viết tay được đọc lại từ vùng đầu trang và đánh dấu khi cần đối chiếu.
 - **Truy xuất.** Ghim chia văn bản theo trang thành đoạn tối đa khoảng 1.150 ký tự, chồng 150 ký tự. Trang ngắn có bảng phân cột được giữ liền khối. Bảng dài có cấu trúc phù hợp được tách theo hàng cùng tiêu đề và kỳ báo cáo. Tệp đã nhập bằng bản trước cần được nhập lại để dùng cách đọc bảng mới. Thuật toán cân nhắc mã, điều khoản, ngày, số điện thoại, từ đồng nghĩa Việt–Anh, kiểu gõ thiếu dấu và viết tắt khi xếp hạng.
 - **Trả lời.** Ghim gửi câu hỏi và tối đa 5 đoạn nguồn từ tài liệu đang mở đến mô hình ở máy này. API trả nội dung, model và danh sách nguồn. Số trang trong nhãn `[trang N]` hoặc `[page N]` phải thuộc tập nguồn đã gửi. Khi nguồn trải nhiều trang và câu trả lời chưa dẫn trang được xếp đầu, Ghim cho model đọc riêng trang đó và kiểm tra xem nó có đủ thông tin để trả lời hay không. Khi đủ căn cứ, Ghim có thể bổ sung nhãn của trang vừa đọc. Nếu chưa có câu trả lời có dẫn trang, các đoạn đã tìm vẫn hiện để bạn đọc.
-- **Giới hạn mỗi lần nhập.** Tối đa 15 MiB, 200 trang PDF, 20 trang cần OCR và 2 triệu ký tự đã trích xuất. PDF có mật khẩu cần được mở khóa ở nguồn trước khi nhập. Chất lượng nhận dạng phụ thuộc vào độ rõ và bố cục. Khi số liệu, ngày tháng hoặc chữ trên con dấu quan trọng, hãy mở tệp gốc để kiểm tra.
+- **Giới hạn mỗi lần nhập.** PDF và DOCX tối đa 64 MiB và 8 triệu ký tự. PDF tối đa 1.000 trang, trong đó tối đa 100 trang cần OCR. TXT và ảnh tối đa 15 MiB và 2 triệu ký tự. PDF có mật khẩu cần được mở khóa ở nguồn trước khi nhập. Chất lượng nhận dạng phụ thuộc vào độ rõ và bố cục. Khi số liệu, ngày tháng hoặc chữ trên con dấu quan trọng, hãy mở tệp gốc để kiểm tra.
 
 ### Bố cục mã nguồn
 

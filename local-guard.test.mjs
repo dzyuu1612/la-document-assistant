@@ -28,7 +28,8 @@ test('Arrival question is about the attendee, not a change of schedule',()=>{
 })
 test('Desktop launcher uses a separate network-restricted profile and no system URL fallback',()=>{
  const src=readFileSync(new URL('./launcher/GhimLauncher.cs',import.meta.url),'utf8')
- for(const flag of ['--disable-sync','--disable-extensions','--proxy-bypass-list=127.0.0.1','--host-resolver-rules','--disable-quic'])assert.ok(src.includes(flag))
+ assert.doesNotMatch(src,/--host-resolver-rules|--disable-infobars/)
+ for(const flag of ['--disable-sync','--disable-extensions','--proxy-bypass-list=127.0.0.1','--proxy-server=http://ghim-blocked.invalid:80','--disable-quic'])assert.ok(src.includes(flag))
  assert.doesNotMatch(src,/FileName\s*=\s*launch\b/)
 })
 

@@ -12,7 +12,7 @@ try {
     $window = $word.ProtectedViewWindows.Open($InputFile, $false, '', $false, $false)
     $doc = $window.Document
     $count = $doc.ComputeStatistics([ref]2)
-    if ($count -lt 1 -or $count -gt 200) { throw 'Page limit' }
+    if ($count -lt 1 -or $count -gt 1000) { throw 'Page limit' }
     $end = $doc.Content.End
     $start = 0
     $pages = [Collections.Generic.List[string]]::new()

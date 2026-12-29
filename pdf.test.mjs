@@ -175,3 +175,16 @@ test('A lead time for one topic is rechecked without the unrelated deadline',asy
  assert.equal(calls,2)
  assert.equal(result.answer,'Trước 03 ngày làm việc [trang 1].')
 })
+
+test('Search reaches the last page of a PDF longer than 200 pages',async()=>{
+ const pdf=await PDFDocument.create()
+ for(let i=1;i<=205;i++)pdf.addPage().drawText(i===205?'Reference AB-9352':'Overview '+i)
+ const pages=await extract('long.pdf',await pdf.save())
+ assert.equal(pages.length,205)
+ assert.equal(retrieve(pages,'AB-9352')[0].page,205)
+})
+test('Large uploads are restricted to PDF and DOCX',async()=>{
+ const {uploadLimit}=await import('./extract.mjs')
+ for(const name of ['book.PDF','book.docx'])assert.equal(uploadLimit(name),64*1024**2)
+ for(const name of ['a.pdf.png','image.jpeg','a.txt'])assert.equal(uploadLimit(name),15*1024**2)
+})
